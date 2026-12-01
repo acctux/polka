@@ -85,6 +85,12 @@ hl.layer_rule({
 	ignore_alpha = 0.1,
 })
 hl.layer_rule({
+	match = { namespace = "^(wvkbd-mobintl)$" },
+	blur = true,
+	blur_popups = true,
+	ignore_alpha = 0.1,
+})
+hl.layer_rule({
 	match = { class = "^(fuzzel)$" },
 	blur = true,
 	blur_popups = true,

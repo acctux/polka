@@ -14,13 +14,13 @@ from wand.image import Image as WandImage
 HOME = Path.home()
 CACHE_DIR = HOME / ".cache" / "wall"
 WALL_SCRIPT_DIR = HOME / ".local" / "bin" / "wall"
-WALL_IMG_DIR = WALL_SCRIPT_DIR / "wallpapers"
+WALL_IMG_DIR = HOME / "Desktop" / "Pictures" / "Wallpapers"
 QUOTES_FILE = WALL_SCRIPT_DIR / "quotes.yaml"
 WALL_CACHE_JSON = CACHE_DIR / "last_used.json"
 RESIZED_WALL = CACHE_DIR / "wallpaper_with_quote.png"
 FONT_PATH = "/usr/share/fonts/OTF/FiraMonoNerdFont-Medium.otf"
-FONT_SIZE = 11
-TEXT_COLOR = Color("rgba(229, 231, 235, 0.65)")
+FONT_SIZE = 11.5
+TEXT_COLOR = Color("rgba(229, 231, 235, 0.7)")
 SHADOW_COLOR = Color("rgba(16, 16, 19, 1)")
 BOTTOM_PADDING = 1370
 SIDE_PADDING = 0
@@ -123,7 +123,7 @@ def add_quote_with_wand(
     quote: str,
     bottom_padding: int,
     font_path: str,
-    font_size: int,
+    font_size: float,
     shadow_color: Color,
     text_color: Color,
 ) -> None:
@@ -142,9 +142,11 @@ def add_quote_with_wand(
                 shadow_draw.text_alignment = "center"
                 shadow_draw.gravity = "center"
                 shadow_draw.text(text_x, text_y, quote)
+                shadow_draw.text(text_x, text_y, quote)
                 shadow_draw(shadow_img)
-            shadow_img.gaussian_blur(radius=0, sigma=1.5)
-            img.composite(shadow_img, 0, 0)
+            shadow_img.gaussian_blur(radius=0, sigma=2)
+            for _ in range(3):
+                img.composite(shadow_img, 0, 0)
         with Drawing() as draw:
             draw.font = font_path
             draw.font_size = font_size

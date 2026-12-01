@@ -6,28 +6,28 @@ from pathlib import Path
 
 
 @dataclass(frozen=True)
-class Profile:
+class SunProfile:
     temperature: int
     gamma: float
 
 
-PROFILES = [
-    Profile(
+SUNPROFILES = [
+    SunProfile(
         temperature=1000,
         gamma=0.8,
     ),
-    Profile(
+    SunProfile(
         temperature=2000,
         gamma=0.85,
     ),
-    Profile(
+    SunProfile(
         temperature=8000,
         gamma=1.0,
     ),
 ]
 
 
-def toggle_profile(lines: list[str]) -> Profile:
+def toggle_profile(lines: list[str], sun_profs: list[SunProfile]) -> SunProfile:
     in_profile = False
     current: dict[str, int | float] = {}
     value_lines: dict[str, int] = {}
@@ -48,12 +48,12 @@ def toggle_profile(lines: list[str]) -> Profile:
                     current[key] = float(value)
                 value_lines[key] = index
 
-    existing = Profile(int(current["temperature"]), float(current["gamma"]))
-    if existing in PROFILES:
-        next_index = (PROFILES.index(existing) + 1) % len(PROFILES)
+    existing = SunProfile(int(current["temperature"]), float(current["gamma"]))
+    if existing in sun_profs:
+        next_index = (sun_profs.index(existing) + 1) % len(sun_profs)
     else:
         next_index = 0
-    profile = PROFILES[next_index]
+    profile = sun_profs[next_index]
 
     for key, value in (("temperature", profile.temperature), ("gamma", profile.gamma)):
         line_index = value_lines[key]
@@ -86,7 +86,7 @@ def restart_service() -> None:
 def main() -> None:
     sunset_conf = Path.home() / ".config" / "hypr" / "hyprsunset.conf"
     lines = sunset_conf.read_text().splitlines()
-    profile = toggle_profile(lines)
+    profile = toggle_profile(lines, SUNPROFILES)
     sunset_conf.write_text("\n".join(lines) + "\n")
     restart_service()
     print(f"Applied profile: {profile}")

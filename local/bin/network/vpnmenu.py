@@ -69,7 +69,11 @@ class NetworkManager:
             cmd = ["sudo", "-A"] + cmd
         log.info(f"Running {cmd}")
         return subprocess.run(
-            cmd, text=True, capture_output=True, input=input, check=False
+            cmd,
+            text=True,
+            capture_output=True,
+            input=input,
+            check=False,
         )
 
     def fuzzel_menu(self, options: list[str]) -> str:
@@ -121,19 +125,45 @@ class NetworkManager:
                 ["sysctl", f"net.ipv6.conf.{iface}.disable_ipv6={val}"],
                 sudo=True,
             )
-        resolv_conf = self.conf_dir / f"resolvconf{'4' if ipv4 else '6'}.conf"
-        self._run(["cp", str(resolv_conf), "/etc/resolvconf.conf"], sudo=True)
-        named_conf = self.conf_dir / f"named{'4' if ipv4 else '6'}.conf"
-        self._run(["cp", str(named_conf), "/etc/named.conf"], sudo=True)
+        self._run(
+            [
+                "cp",
+                str(self.conf_dir / f"resolvconf{'4' if ipv4 else '6'}.conf"),
+                "/etc/resolvconf.conf",
+            ],
+            sudo=True,
+        )
+        self._run(
+            [
+                "cp",
+                str(self.conf_dir / f"hosts{'4' if ipv4 else '6'}"),
+                "/etc/hosts",
+            ],
+            sudo=True,
+        )
+        self._run(
+            [
+                "cp",
+                str(self.conf_dir / f"named{'4' if ipv4 else '6'}.conf"),
+                "/etc/named.conf",
+            ],
+            sudo=True,
+        )
         time.sleep(0.5)
         self._run(["resolvconf", "-u"], sudo=True)
         self._run(["systemctl", "restart", "named"], sudo=True)
-        # self._run(["systemctl", "stop" if ipv4 else "start", "named"], sudo=True)
 
     def connect_vpn(self, choice: str) -> None:
         if status := self._run(["wg", "show"], True).stdout:
             current_vpn = status.splitlines()[0].split(":", 1)[1].strip()
-            self._run(["wg-quick", "down", current_vpn], sudo=False)
+            self._run(
+                [
+                    "wg-quick",
+                    "down",
+                    current_vpn,
+                ],
+                sudo=False,
+            )
         self.set_network(ipv4=False)
         if choice != "Disconnect":
             time.sleep(0.5)

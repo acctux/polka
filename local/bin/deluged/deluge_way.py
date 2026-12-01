@@ -45,10 +45,14 @@ def print_bar(text: str = "", tooltip: str = "", way_class: str = "") -> None:
 
 def main() -> None:
     service = subprocess.run(
-        ["systemctl", "--user", "is-active", "deluged"],
+        [
+            "systemctl",
+            "--user",
+            "is-active",
+            "deluged",
+        ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
-        timeout=1,
         check=False,
     ).returncode
 
@@ -61,12 +65,13 @@ def main() -> None:
         capture_output=True,
         timeout=3,
         check=False,
-    )
-    downloads = parse_downloads(result.stdout.decode())
+    ).stdout.decode()
+    downloads = parse_downloads(result)
 
     if not downloads:
-        print_bar("", "No active downloads\t", "idle")
+        print_bar("", "No active downloads\t")
         return
+
     downs = []
     way_class = ""
     for name, percent, eta, rate in downloads:

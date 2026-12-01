@@ -4,6 +4,7 @@ import asyncio
 import json
 import subprocess
 import sys
+from datetime import datetime, timezone
 
 from dbus_fast import Variant
 from dbus_fast.aio import MessageBus
@@ -16,16 +17,28 @@ def export_tasks() -> tuple[list[tuple[str, float]], bool]:
         ["task", "export"], capture_output=True, text=True, check=False
     )
     data = json.loads(result.stdout)
+    now = datetime.now(timezone.utc)
+
     tasks = []
     urgent = False
     for task in data:
         if task.get("status") != "pending":
             continue
+
+        wait = task.get("wait")
+        if wait:
+            wait_date = datetime.strptime(wait, "%Y%m%dT%H%M%SZ").replace(
+                tzinfo=timezone.utc
+            )
+            if wait_date > now:
+                continue
+
         description = task.get("description", "")
         urgency = float(task.get("urgency", 0))
         tasks.append((description, urgency))
         if urgency >= 7:
             urgent = True
+
     return tasks, urgent
 
 
