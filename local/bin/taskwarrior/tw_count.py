@@ -6,7 +6,11 @@ import subprocess
 
 def main():
     result = subprocess.run(
-        ["task", "status:pending", "export"],
+        [
+            "task",
+            "status:pending",
+            "export",
+        ],
         capture_output=True,
         text=True,
         check=False,
@@ -20,7 +24,7 @@ def main():
     for task in data:
         urgency: float = task.get("urgency")
         tasks.append(task.get("description"))
-        if urgency >= 7:
+        if urgency >= 8:
             urgent = True
     sum_tasks = len(tasks)
     tooltip = f"Active: {sum_tasks}\t\n" + "\n".join(f"• {t}\t" for t in tasks)
