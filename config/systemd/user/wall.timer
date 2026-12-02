@@ -3,7 +3,7 @@ Description=Run Wall Script every 30 minutes
 
 [Timer]
 OnBootSec=20sec
-OnUnitActiveSec=30min
+OnUnitActiveSec=20min
 Persistent=false
 
 [Install]

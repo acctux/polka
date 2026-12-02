@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import json
 import logging
 import subprocess
 import sys
@@ -9,7 +10,6 @@ from pathlib import Path
 import psutil
 
 FUZZEL_CONFIG = Path.home() / ".config" / "fuzzel" / "waybar.ini"
-CONF_DIR = Path(__file__).resolve().parent / "conf"
 VPN_LIST = Path("/var/cache/mysysinfo/vpn.list")
 WIFI_SERVICES = {
     "iwd.service": "NetworkManager.service",
@@ -56,14 +56,21 @@ log = get_logger()
 # ALL-IN-ONE MANAGER
 #########################
 class NetworkManager:
-    def __init__(self, fuzzel_config, conf_dir, vpn_list, wifi_services):
+    def __init__(
+        self,
+        fuzzel_config: Path,
+        vpn_list: Path,
+        wifi_services: dict[str, str],
+    ):
         self.fuzzel_config = fuzzel_config
-        self.conf_dir = conf_dir
         self.vpn_list = vpn_list
         self.wifi_services = wifi_services
 
     def _run(
-        self, cmd: list[str], sudo: bool, input: str | None = None
+        self,
+        cmd: list[str],
+        sudo: bool,
+        input: str | None = None,
     ) -> subprocess.CompletedProcess:
         if sudo:
             cmd = ["sudo", "-A"] + cmd
@@ -117,60 +124,44 @@ class NetworkManager:
             return
         log.info("Neither iwd nor NetworkManager is active. No changes made.")
 
-    # --- VPN ---
-    def set_network(self, ipv4: bool) -> None:
-        val = "1" if ipv4 else "0"
-        for iface in ["all", "default", "lo"]:
+    def update_deluge_interfaces(self, interface: str) -> None:
+        path = Path.home() / ".config/deluge/core.conf"
+        service = ["systemctl", "--user"]
+        was_running = (
             self._run(
-                ["sysctl", f"net.ipv6.conf.{iface}.disable_ipv6={val}"],
-                sudo=True,
-            )
-        self._run(
-            [
-                "cp",
-                str(self.conf_dir / f"resolvconf{'4' if ipv4 else '6'}.conf"),
-                "/etc/resolvconf.conf",
-            ],
-            sudo=True,
-        )
-        self._run(
-            [
-                "cp",
-                str(self.conf_dir / f"hosts{'4' if ipv4 else '6'}"),
-                "/etc/hosts",
-            ],
-            sudo=True,
-        )
-        self._run(
-            [
-                "cp",
-                str(self.conf_dir / f"named{'4' if ipv4 else '6'}.conf"),
-                "/etc/named.conf",
-            ],
-            sudo=True,
-        )
-        time.sleep(0.5)
-        self._run(["resolvconf", "-u"], sudo=True)
-        self._run(["systemctl", "restart", "named"], sudo=True)
-
-    def connect_vpn(self, choice: str) -> None:
-        if status := self._run(["wg", "show"], True).stdout:
-            current_vpn = status.splitlines()[0].split(":", 1)[1].strip()
-            self._run(
-                [
-                    "wg-quick",
-                    "down",
-                    current_vpn,
-                ],
+                service + ["is-active", "--quiet", "deluged.service"],
                 sudo=False,
+            ).returncode
+            == 0
+        )
+        if was_running:
+            self._run(service + ["stop", "deluged.service"], sudo=False)
+        try:
+            text = path.read_text(encoding="utf-8")
+            decoder = json.JSONDecoder()
+            _, header_end = decoder.raw_decode(text)
+            config, _ = decoder.raw_decode(text, header_end)
+            config["listen_interface"] = interface
+            config["outgoing_interface"] = interface
+            path.write_text(
+                text[:header_end] + json.dumps(config, indent=4) + "\n",
+                encoding="utf-8",
             )
-        self.set_network(ipv4=False)
+        finally:
+            if was_running:
+                self._run(service + ["start", "deluged.service"], sudo=False)
+
+    def connect_vpn(self, choice: str, vpn_lines: list[str]) -> None:
+        result = self._run(["ip", "-br", "link"], sudo=False).stdout.splitlines()
+        interfaces: list[str] = [line.split()[0] for line in result]
+        for vpn in vpn_lines:
+            if vpn in interfaces:
+                self._run(["wg-quick", "down", vpn], sudo=False)
+                break
         if choice != "Disconnect":
             time.sleep(0.5)
-            ipv4 = True
-            if self._run(["wg-quick", "up", choice], sudo=False).returncode != 0:
-                ipv4 = False
-            self.set_network(ipv4=ipv4)
+            self._run(["wg-quick", "up", choice], sudo=False)
+            self.update_deluge_interfaces(choice)
 
     def menu(self) -> None:
         options = ["Wi-Fi Manager", "VPN Menu", "Change Wi-Fi Backend", "Cancel"]
@@ -184,13 +175,12 @@ class NetworkManager:
             else:
                 log.warning("No Wi-Fi backend running")
         elif choice == "VPN Menu":
-            vpn_name = sys.argv[1] if len(sys.argv) > 1 else None
-            if not vpn_name:
-                vpn_lines = self.vpn_list.read_text().splitlines()
-                lines = vpn_lines + ["───────────", "Disconnect", "Cancel"]
-                vpn_name = self.fuzzel_menu(lines)
+            vpn_l = self.vpn_list.read_text().splitlines()
+            xtra_l = ["Disconnect", "Cancel"]
+            border = ["─" * max(map(len, vpn_l + xtra_l))]
+            vpn_name = self.fuzzel_menu(vpn_l + border + xtra_l)
             if vpn_name and vpn_name != "Cancel":
-                self.connect_vpn(vpn_name)
+                self.connect_vpn(vpn_name, vpn_l)
         elif choice == "Change Wi-Fi Backend":
             self.reset_wifi()
         elif choice in ("Cancel", ""):
@@ -198,9 +188,4 @@ class NetworkManager:
 
 
 if __name__ == "__main__":
-    NetworkManager(
-        FUZZEL_CONFIG,
-        CONF_DIR,
-        VPN_LIST,
-        WIFI_SERVICES,
-    ).menu()
+    NetworkManager(FUZZEL_CONFIG, VPN_LIST, WIFI_SERVICES).menu()

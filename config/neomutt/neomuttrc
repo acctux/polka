@@ -3,7 +3,9 @@ source "$XDG_CONFIG_HOME/neomutt/secret"
 # PATHS
 # ==========================================
 set alias_file="$XDG_CONFIG_HOME/neomutt/alias"
-source "$XDG_CONFIG_HOME/neomutt/alias" # NeoMutt will not automatically source
+set sort_alias = alias
+set reverse_alias = yes
+source $alias_file # NeoMutt will not automatically source
 set mime_type_query_command = "file --mime-type -b %s"
 set header_cache = "$XDG_CACHE_HOME/neomutt/headers/"
 set mailcap_path = "$XDG_CONFIG_HOME/neomutt/mailcap"
@@ -28,7 +30,7 @@ set crypt_autosign=yes
 # ==========================================
 # SORTING, BEHAVIOR & INTERFACE
 # ==========================================
-auto_view text/html # automatically show html (mailcap uses lynx)
+auto_view text/html # automatically show html (mailcap uses elinks)
 set ispell="hunspell -t -i utf-8"
 set empty_subject = "Re: your mail"
 set markers = no
@@ -157,10 +159,9 @@ bind attach <return> view-mailcap
 # ==========================================
 macro index \cN "<tag-pattern>~N<enter><tag-prefix><clear-flag>N<untag-pattern>.<enter>" "mark all new as read"
 macro attach \cS "<save-entry>$XDG_DOWNLOAD_DIR<eol>" "save attachment"
+macro attach \cB "<pipe-entry>iconv -c --to-code=UTF8 > ~/.cache/mutt/mail.html<enter><shell-escape>$BROWSER ~/.cache/mutt/mail.html<enter>" "open with browser"
 macro index \cO "<shell-escape>$HOME/.local/bin/email/emailsync.sh<enter>" "fetch and index email"
-macro index,pager \cB "<pipe-message>urlscan<Enter>" "extract URLs from message"
-macro attach,compose \cB "<pipe-entry>urlscan<Enter>" "extract URLs from entry"
-macro index,pager \cA "<pipe-message>khard add-email --skip-already-added<return>" "add the sender email address to khard" #--headers=from,cc
+macro index,pager \cA "<pipe-message>khard add-email --skip-already-added<enter>" "add the sender email address to khard" #--headers=from,cc
 macro index gg "<first-entry>" "go to top"
 macro pager gg "<top>" "go to top"
 macro index,pager gi "<change-folder>=Inbox<enter>" "go to Inbox"

@@ -18,7 +18,7 @@ FOLDERS = {
     " Videos": DESKTOP / "Videos",
     "󰉏 Pictures": DESKTOP / "Pictures",
     "󱧼 Projects": DESKTOP / "Projects",
-    " Etc": "/etc",
+    " Etc": Path("/etc"),
 }
 VAULT_LABELS = {
     False: "󰉑 Unlock Vault",
@@ -26,13 +26,25 @@ VAULT_LABELS = {
 }
 
 
-def manage_vault(mounted: bool) -> None:
+def manage_vault(
+    mounted: bool,
+    plain_dir: Path,
+    unlocked_icon: Path,
+    locked_dir: Path,
+) -> None:
     if mounted:
-        subprocess.run(["fusermount3", "-u", str(PLAIN_DIR)], check=True)
-        PLAIN_DIR.rmdir()
+        subprocess.run(
+            ["fusermount3", "-u", str(plain_dir)],
+            check=True,
+        )
+        plain_dir.rmdir()
     else:
         result = subprocess.run(
-            ["zenity", "--password", "--title=Enter gocryptfs password"],
+            [
+                "zenity",
+                "--password",
+                "--title=Enter gocryptfs password",
+            ],
             capture_output=True,
             text=True,
             check=False,
@@ -40,15 +52,15 @@ def manage_vault(mounted: bool) -> None:
         if result.returncode != 0:
             return
         cryptpass = result.stdout.strip()
-        PLAIN_DIR.mkdir(parents=True, exist_ok=True)
-        if UNLOCKED_ICON.exists():
+        plain_dir.mkdir(parents=True, exist_ok=True)
+        if unlocked_icon.exists():
             subprocess.run(
                 [
                     "gio",
                     "set",
-                    str(PLAIN_DIR),
+                    str(plain_dir),
                     "metadata::custom-icon",
-                    UNLOCKED_ICON.as_uri(),
+                    unlocked_icon.as_uri(),
                 ],
                 check=False,
                 stderr=subprocess.DEVNULL,
@@ -59,18 +71,23 @@ def manage_vault(mounted: bool) -> None:
             subprocess.run(
                 [
                     "gocryptfs",
-                    str(LOCKED_DIR),
-                    str(PLAIN_DIR),
+                    str(locked_dir),
+                    str(plain_dir),
                     "--passfile",
                     password_file.name,
                 ],
                 check=True,
             )
-        subprocess.Popen(["xdg-open", str(PLAIN_DIR)])
+        subprocess.Popen(["xdg-open", str(plain_dir)])
 
 
-def choose_folder(mounted: bool) -> str:
-    options = [VAULT_LABELS[mounted], *FOLDERS]
+def choose_folder(
+    mounted: bool,
+    fuzz_conf: Path,
+    folders: dict[str, Path],
+    vault_labels: dict[bool, str],
+) -> str:
+    options = [vault_labels[mounted], *folders]
     result = subprocess.run(
         [
             "fuzzel",
@@ -78,7 +95,7 @@ def choose_folder(mounted: bool) -> str:
             f"--width={max(map(len, options))}",
             f"--lines={len(options)}",
             "--config",
-            str(FUZZEL_CONFIG),
+            str(fuzz_conf),
         ],
         input="\n".join(options),
         text=True,
@@ -101,14 +118,26 @@ def show_menu() -> None:
         == 0
     )
 
-    selection = choose_folder(mounted)
-    if not selection:
-        return
-
-    if selection in VAULT_LABELS.values():
-        manage_vault(mounted)
-    elif selection in FOLDERS:
-        subprocess.Popen(["xdg-open", str(FOLDERS[selection])])
+    if selection := choose_folder(
+        mounted,
+        FUZZEL_CONFIG,
+        FOLDERS,
+        VAULT_LABELS,
+    ):
+        if selection in VAULT_LABELS.values():
+            manage_vault(
+                mounted,
+                PLAIN_DIR,
+                UNLOCKED_ICON,
+                LOCKED_DIR,
+            )
+        elif selection in FOLDERS:
+            subprocess.Popen(
+                [
+                    "xdg-open",
+                    str(FOLDERS[selection]),
+                ],
+            )
 
 
 if __name__ == "__main__":

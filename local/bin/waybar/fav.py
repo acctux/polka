@@ -17,10 +17,6 @@ class FavConf:
     script_path: Path
 
     @property
-    def script_str(self) -> str:
-        return str(self.script_path)
-
-    @property
     def way_print(self) -> dict:
         return {
             "text": self.icon,
@@ -33,6 +29,11 @@ COMMANDS = [
         icon="󰅍",
         desc="Clipboard",
         script_path=BASE / "clipboard" / "clippy.py",
+    ),
+    FavConf(
+        icon="󰃽",
+        desc="Launch Stream",
+        script_path=BASE / "handbrake" / "mpv.py",
     ),
     FavConf(
         icon="󰚝",
@@ -70,19 +71,29 @@ def main():
         idx = int(INDEX_FILE.read_text().strip()) % len_commands
     except (FileNotFoundError, ValueError):
         idx = 0
-    if action in ("up", "down"):
+    if action is None:
+        print(json.dumps(COMMANDS[idx].way_print))
+    elif action in ("up", "down"):
         step = 1 if action == "up" else -1
         new_idx = (idx + step) % len_commands
         INDEX_FILE.write_text(str(new_idx))
         subprocess.run(
-            ["pkill", f"-RTMIN+{WAYBAR_SIGNAL}", "waybar"],
+            [
+                "pkill",
+                f"-RTMIN+{WAYBAR_SIGNAL}",
+                "waybar",
+            ],
             capture_output=True,
             check=True,
         )
     elif action == "exec":
-        subprocess.Popen([COMMANDS[idx].script_str])
-    else:
-        print(json.dumps(COMMANDS[idx].way_print))
+        subprocess.Popen(
+            [str(COMMANDS[idx].script_path)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
 
 
 if __name__ == "__main__":
