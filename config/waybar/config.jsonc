@@ -145,18 +145,12 @@
   "custom/tuned": {
     "exec": "~/.local/bin/power/tuned_waybar.py",
     "return-type": "json",
-    "signal": 2,
+    "signal": 10,
     "interval": 3,
     "on-click": "~/.local/bin/power/tuned_waybar.py exec",
     "on-click-right": "~/.local/bin/power/tuned_waybar.py menu",
     "on-scroll-up": "~/.local/bin/power/tuned_waybar.py up",
     "on-scroll-down": "~/.local/bin/power/tuned_waybar.py down"
-  },
-  "custom/email": {
-    "exec": "~/.local/bin/email/waybar_email.py",
-    "return-type": "json",
-    "signal": 6,
-    "on-click": "~/.local/bin/email/neomutt_launch.sh && pkill -RTMIN+6 waybar"
   },
   "custom/bigempty": {
     "tooltip": false,
@@ -194,58 +188,22 @@
       "custom/line"
     ]
   },
+  "custom/wifi": {
+    "exec": "~/.local/bin/network/netbar.py",
+    "interval": 4,
+    "return-type": "json",
+    "on-click": "~/.local/bin/network/vpnmenu.py & disown"
+  },
   "custom/kb-switch": {
     "exec": "~/.local/bin/keyboard/kb-current.py",
     "signal": 3,
     "return-type": "json",
-    "format": "{}",
     "on-click": "hyprctl switchxkblayout at-raw-set-2-keyboard next",
     "on-click-right": "~/.local/bin/keyboard/osk_handle.sh",
     "on-click-middle": "~/.local/bin/keyboard/emoji_select.sh"
   },
-  "custom/fav": {
-    "exec": "~/.local/bin/waybar/fav.py",
-    "signal": 9,
-    "return-type": "json",
-    "format": "{}",
-    "tooltip": true,
-    "on-click": "~/.local/bin/waybar/fav.py exec & disown",
-    "on-click-right": "~/.local/bin/waybar/fav.py up",
-    "on-scroll-up": "~/.local/bin/waybar/fav.py up",
-    "on-scroll-down": "~/.local/bin/waybar/fav.py down"
-  },
-  "custom/wifi": {
-    "format": "{}",
-    "exec": "~/.local/bin/network/netbar.py",
-    "interval": 2,
-    "return-type": "json",
-    "on-click": "~/.local/bin/network/vpnmenu.py & disown"
-  },
-  "custom/volume": {
-    "exec": "~/.local/bin/mpd/mypulseaudio.py",
-    "return-type": "json",
-    "interval": 1,
-    "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
-    "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%",
-    "format": "{text}",
-    "tooltip": true,
-    "on-click": "kitty wiremix & disown",
-    "on-click-middle": "kitty rmpc & disown",
-    "on-click-right": "~/.local/bin/mpd/playpause.py"
-  },
-  "custom/deluge": {
-    "format": "{}",
-    "exec": "~/.local/bin/deluged/deluge_way.py",
-    "return-type": "json",
-    "hide-empty-text": true,
-    "interval": 6,
-    "tooltip": true,
-    "on-click": "deluge-gtk & disown",
-    "on-click-right": "systemctl --user stop deluged.service"
-  },
   "custom/weather": {
-    "format": "{}",
-    "tooltip": true,
+    "signal": 4,
     "interval": 10,
     "exec": "~/.local/bin/weather/.venv/bin/python ~/.local/bin/weather/weather_code_handler.py",
     "on-click": "~/.local/bin/timer/time_menu.sh & disown",
@@ -253,7 +211,6 @@
     "return-type": "json"
   },
   "custom/timer": {
-    "format": "{}",
     "signal": 5,
     "interval": 1,
     "return-type": "json",
@@ -263,6 +220,21 @@
     "on-click-middle": "~/.local/bin/timer/topwatch.py --stop",
     "on-scroll-up": "~/.local/bin/timer/topwatch.py --up",
     "on-scroll-down": "~/.local/bin/timer/topwatch.py --down"
+  },
+  "custom/email": {
+    "exec": "~/.local/bin/email/waybar_email.py",
+    "return-type": "json",
+    "signal": 6,
+    "on-click": "~/.local/bin/email/neomutt_launch.sh && pkill -RTMIN+6 waybar"
+  },
+  "custom/updates": {
+    "format": "{}<span size='4pt'> </span>",
+    "return-type": "json",
+    "exec": "~/.local/bin/waybar/updates.py",
+    "interval": 1800,
+    "hide-empty-text": true,
+    "signal": 7,
+    "on-click": "kitty --hold paru && pkill -RTMIN+7 waybar"
   },
   "custom/taskwarrior": {
     "exec": "~/.local/bin/taskwarrior/tw_count.py",
@@ -274,17 +246,34 @@
     "on-click": "kitty taskwarrior-tui && pkill -RTMIN+8 waybar",
     "on-click-right": "~/.local/bin/taskwarrior/tw_add.py & disown"
   },
-  "custom/updates": {
-    "format": "{}<span size='4pt'> </span>",
+  "custom/fav": {
+    "exec": "~/.local/bin/waybar/fav.py",
+    "signal": 9,
     "return-type": "json",
-    "exec": "~/.local/bin/waybar/updates.py",
-    "interval": 1800,
+    "on-click": "~/.local/bin/waybar/fav.py exec & disown",
+    "on-click-right": "~/.local/bin/waybar/fav.py up",
+    "on-scroll-up": "~/.local/bin/waybar/fav.py up",
+    "on-scroll-down": "~/.local/bin/waybar/fav.py down"
+  },
+  "custom/deluge": {
+    "exec": "~/.local/bin/deluged/deluge_way.py",
+    "return-type": "json",
     "hide-empty-text": true,
-    "signal": 7,
-    "on-click": "kitty paru && pkill -RTMIN+7 waybar"
+    "interval": 6,
+    "on-click": "deluge-gtk & disown",
+    "on-click-right": "systemctl --user stop deluged.service"
+  },
+  "custom/volume": {
+    "exec": "~/.local/bin/mpd/mypulseaudio.py",
+    "return-type": "json",
+    "interval": 1,
+    "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
+    "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%",
+    "on-click": "kitty wiremix & disown",
+    "on-click-middle": "kitty rmpc & disown",
+    "on-click-right": "~/.local/bin/mpd/playpause.py"
   },
   "custom/kdeconnect": {
-    "format": "{}",
     "return-type": "json",
     "exec": "~/.local/bin/android/kdewaybar.sh",
     "interval": 30,
@@ -294,23 +283,21 @@
     "on-click-right": "kdeconnect-sms"
   },
   "custom/steam": {
-    "format": "{}",
     "escape": true,
     "return-type": "json",
     "exec": "~/.local/bin/waybar/steam.sh",
     "interval": 10,
     "hide-empty-text": true,
-    "on-click": "steam",
+    "on-click": "steam & disown",
     "on-click-right": "killall steam"
   },
   "custom/telegram": {
-    "format": "{}",
     "escape": true,
     "return-type": "json",
     "exec": "~/.local/bin/waybar/ayugram.sh",
     "interval": 30,
     "on-click": "AyuGram & disown",
-    "on-click-right": "kitty --hold nchat"
+    "on-click-right": "kitty --hold nchat & disown"
   },
   "custom/logo": {
     "format": "<span size='8pt'>{icon}</span>",

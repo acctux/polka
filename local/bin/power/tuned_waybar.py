@@ -8,7 +8,7 @@ from pathlib import Path
 
 INDEX_FILE = Path.home() / ".cache" / "powerscroll" / "power_index"
 POWER_SCRIPT = Path.home() / ".local" / "bin" / "power" / "tuned.py"
-WAYBAR_SIGNAL = 2
+WAYBAR_SIGNAL = 10
 
 
 @dataclass(frozen=True)
@@ -88,7 +88,7 @@ def main() -> None:
     elif command in {"up", "down"}:
         scroll_state(index, command)
         subprocess.run(
-            ["pkill", f"-RTMIN+{WAYBAR_SIGNAL}", "-x", "waybar"],
+            ["pkill", f"-RTMIN+{WAYBAR_SIGNAL}", "waybar"],
             check=False,
         )
     elif command == "exec" and POWER_SCRIPT.exists():

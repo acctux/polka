@@ -605,8 +605,7 @@ class WeatherApp:
         self.save_pkl(self.pkl_cache, hourly_df, daily_df)
         return hourly_df, daily_df
 
-    @staticmethod
-    def today_label(now: pd.Timestamp) -> str:
+    def today_label(self, now: pd.Timestamp) -> str:
         int_day = now.day
         if 10 <= int_day <= 20:
             suffix = "th"

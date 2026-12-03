@@ -4,7 +4,7 @@ import asyncio
 import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from dbus_fast import Variant
 from dbus_fast.aio import MessageBus
@@ -14,23 +14,21 @@ from dbus_fast.message import Message
 
 def export_tasks() -> tuple[list[tuple[str, float]], bool]:
     result = subprocess.run(
-        ["task", "export"], capture_output=True, text=True, check=False
-    )
-    data = json.loads(result.stdout)
-    now = datetime.now(timezone.utc)
+        ["task", "export"],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout
 
     tasks = []
     urgent = False
-    for task in data:
+    for task in json.loads(result):
         if task.get("status") != "pending":
             continue
 
-        wait = task.get("wait")
-        if wait:
-            wait_date = datetime.strptime(wait, "%Y%m%dT%H%M%SZ").replace(
-                tzinfo=timezone.utc
-            )
-            if wait_date > now:
+        if wait := task.get("wait"):
+            wait_date = datetime.strptime(wait, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
+            if wait_date > datetime.now(UTC):
                 continue
 
         description = task.get("description", "")
@@ -47,7 +45,10 @@ def build_message(tasks: list[tuple[str, float]]) -> str:
 
 
 async def send_dbus_notification(
-    title: str, body: str, icon_path: str, urgent: bool
+    title: str,
+    body: str,
+    icon_path: str,
+    urgent: bool,
 ) -> None:
     bus = await MessageBus().connect()
     # CRITICAL: Instruct the system bus daemon to pass notification signals to our socket.
@@ -63,7 +64,6 @@ async def send_dbus_notification(
     )
     urgency_level = 2 if urgent else 1
     hints = {"urgency": Variant("y", urgency_level)}
-    actions = ["default", "Open Taskwarrior"]
     message = Message(
         destination="org.freedesktop.Notifications",
         path="/org/freedesktop/Notifications",
@@ -76,9 +76,9 @@ async def send_dbus_notification(
             icon_path,  # app_icon
             title,  # summary
             body,  # body
-            actions,  # actions
+            ["default", "Open Taskwarrior"],  # actions
             hints,  # hints
-            -1,  # expire_timeout
+            30000,  # expire_timeout: 30 sec
         ],
     )
     reply = await bus.call(message)

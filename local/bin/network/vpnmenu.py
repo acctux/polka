@@ -15,6 +15,7 @@ WIFI_SERVICES = {
     "iwd.service": "NetworkManager.service",
     "NetworkManager.service": "iwd.service",
 }
+WAYBAR_SIGNAL = 11
 
 
 #########################
@@ -61,10 +62,12 @@ class NetworkManager:
         fuzzel_config: Path,
         vpn_list: Path,
         wifi_services: dict[str, str],
+        way_signal: int,
     ):
         self.fuzzel_config = fuzzel_config
         self.vpn_list = vpn_list
         self.wifi_services = wifi_services
+        self.way_signal = way_signal
 
     def _run(
         self,
@@ -162,6 +165,13 @@ class NetworkManager:
             time.sleep(0.5)
             self._run(["wg-quick", "up", choice], sudo=False)
             self.update_deluge_interfaces(choice)
+        self.update_waybar()
+
+    def update_waybar(self):
+        subprocess.run(
+            ["pkill", f"-RTMIN+{self.way_signal}", "waybar"],
+            check=False,
+        )
 
     def menu(self) -> None:
         options = ["Wi-Fi Manager", "VPN Menu", "Change Wi-Fi Backend", "Cancel"]
@@ -188,4 +198,4 @@ class NetworkManager:
 
 
 if __name__ == "__main__":
-    NetworkManager(FUZZEL_CONFIG, VPN_LIST, WIFI_SERVICES).menu()
+    NetworkManager(FUZZEL_CONFIG, VPN_LIST, WIFI_SERVICES, WAYBAR_SIGNAL).menu()

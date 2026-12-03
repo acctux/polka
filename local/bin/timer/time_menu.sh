@@ -17,7 +17,7 @@ case "$CHOICE" in
   kitty ikhal &
   ;;
 "$CHOICE_2")
-  "$HOME/.local/bin/timer/topwatch.py"
+  "$HOME/.local/bin/timer/topwatch.py" --start
   ;;
 "$CHOICE_3")
   CURRENT_TZ=$(timedatectl show --property=Timezone --value)
@@ -25,7 +25,7 @@ case "$CHOICE" in
     fuzzel --dmenu --prompt="Timezone ($CURRENT_TZ): ")
   if [ -n "$TZONE" ]; then
     sudo -A timedatectl set-timezone "$TZONE"
-    pkill -SIGRTMIN+4 waybar
+    pkill -RTMIN+4 waybar
   fi
   ;;
 "Cancel" | "")

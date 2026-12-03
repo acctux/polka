@@ -1,5 +1,5 @@
 [Unit]
-Description=Run Wall Script every 30 minutes
+Description=Run Wall Script every 20 minutes
 
 [Timer]
 OnBootSec=20sec
