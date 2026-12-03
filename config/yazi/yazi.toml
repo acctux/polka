@@ -4,12 +4,20 @@ sort_by = "alphabetical"
 sort_dir_first = true
 linemode = "size_and_mtime"
 
-[[plugin.prepend_previewers]]
-mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}"
-run = "ouch"
+[plugin]
+prepend_previewers = [
+  # Ouch
+  { mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}", run = "ouch" },
+  # Audio
+  { mime = "audio/*", run = "exifaudio" }
+]
 
 [opener]
 imv = [{ run = "imv %s", orphan = true, for = "unix" }]
+mpc = [{ run = "~/.local/bin/mpd/yazi_mpd.sh %s", spread = false, for = "unix" }]
 
 [open]
-prepend_rules = [{ mime = "image/*", use = "imv" }]
+prepend_rules = [
+  { mime = "image/*", use = "imv" },
+  { mime = "audio/*", use = "mpc" },
+]

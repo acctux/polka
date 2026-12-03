@@ -109,7 +109,7 @@
                     direction: Horizontal,
                     panes: [
                         (
-                            size: "35",
+                            size: "25",
                             borders: "LEFT | TOP | BOTTOM",
                             border_symbols: Inherited(parent: Rounded, bottom_left: "├"),
                             pane: Component("header_left")
@@ -121,7 +121,7 @@
                             pane: Component("header_center")
                         ),
                         (
-                            size: "35",
+                            size: "25",
                             borders: "RIGHT | TOP | BOTTOM",
                             border_symbols: Inherited(parent: Rounded, bottom_right: "┤"),
                             pane: Component("header_right")
@@ -311,7 +311,6 @@
         bg_color: "#101013",
         bar_color: Gradient({
                 0:   "#0072ff",
-                50:  "#fefefe",
                 100: "#00ff99",
             })
     ),
