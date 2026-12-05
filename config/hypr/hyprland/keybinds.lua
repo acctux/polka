@@ -1,28 +1,36 @@
-terminal = "uwsm app -- kitty"
-fileManager = "kitty yazi"
-browser = "firedragon"
-textEditor = "kitty nvim"
-volumeMixer = "pavucontrol"
-taskManager = "kitty btop"
+--##################################################
+-- VARIABLES
+--##################################################
+local terminal = "uwsm app -- kitty"
+local fileManager = "kitty yazi"
+local browser = "firedragon"
+local textEditor = "kitty nvim"
+
 --##################################################
 -- MODIFIERS (already implicit in Lua, but kept for reference)
 --##################################################
-local mainMod = "SUPER"
-local shiftMod = "SUPER + SHIFT"
-hl.device({ name = "logitech-mx-master-3s", sensitivity = -0.8 })
+local mainMod = "Super"
+local shiftMod = mainMod .. " + Shift"
+
+--##################################################
+-- MOUSE SENSITIVITY
+--##################################################
+hl.device({ name = "logitech-mx-master-3s", sensitivity = -0.95 })
+
 --##################################################
 -- KEYBOARD LANGUAGE SWITCH
 --##################################################
 hl.bind(
-	"ALT + SPACE",
+	"Alt + Space",
 	hl.dsp.exec_cmd("hyprctl switchxkblayout at-raw-set-2-keyboard next && pkill -RTMIN+3 waybar"),
 	{ description = "Language switch" }
 )
+
 --##################################################
 -- APP LAUNCH BINDINGS
 --##################################################
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("uwsm stop"))
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(textEditor))
@@ -30,11 +38,11 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("fuzzel"))
 hl.bind(shiftMod .. " + R", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
 hl.bind(shiftMod .. " + B", hl.dsp.exec_cmd("~/.local/bin/email/neomutt_launch.sh"))
 hl.bind(shiftMod .. " + T", hl.dsp.exec_cmd("~/.local/bin/keyboard/osk_handle.sh"))
+
 --##################################################
 -- WINDOW FOCUS AND SWITCHING
 --##################################################
--- hl.bind("ALT + Tab", hl.dsp.focus({ cycle = true }))
--- hl.bind("ALT + SHIFT + Tab", hl.dsp.focus({ cycle = true, reverse = true }))
+hl.bind("Alt + Tab", hl.dsp.window.cycle_next())
 hl.bind(mainMod .. " + G", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + D", hl.dsp.layout("togglesplit"))
 hl.bind(shiftMod .. " + D", hl.dsp.window.pseudo())
@@ -45,6 +53,7 @@ hl.bind(
 )
 hl.bind(mainMod .. " + Escape", hl.dsp.window.close(), { description = "Close" })
 hl.bind(shiftMod .. " + Escape", hl.dsp.exec_cmd("hyprctl kill"), { description = "Forcefully zap a window" })
+
 --##################################################
 -- FUNCTION KEYS (OSD style bindings)
 --##################################################
@@ -78,20 +87,16 @@ hl.bind("XF86Calculator", hl.dsp.exec_cmd("qalculate-qt"), { locked = true })
 hl.bind("Caps_Lock", hl.dsp.exec_cmd("swayosd-client --caps-lock"))
 hl.bind("Num_Lock", hl.dsp.exec_cmd("swayosd-client --num-lock"))
 hl.bind("Scroll_Lock", hl.dsp.exec_cmd("swayosd-client --scroll-lock"))
+
 --##################################################
 -- SCREENSHOTS
 --##################################################
---"grim -o \"$(hyprctl activeworkspace -j | jq -r '.monitor')\""
-hl.bind(
-	mainMod .. " + SHIFT + s",
-	hl.dsp.exec_cmd("hyprshot -zm region"),
-	{ locked = true, description = "fn+print screen" }
-)
-hl.bind("Print", hl.dsp.exec_cmd("hyprshot -zm output"))
-hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("hyprshot -zm window"))
-hl.bind(shiftMod .. " + PRINT", hl.dsp.exec_cmd("hyprshot -zm region"))
+hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output -m active"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprshot -m window -m active"))
+hl.bind(shiftMod .. " + Print", hl.dsp.exec_cmd("hyprshot -zm region"))
 hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("~/.local/bin/screenshots/screenshot_menu.py region"))
 hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("~/.local/bin/screenshots/screenshot_menu.py capture"))
+
 --##################################################
 -- WORKSPACES
 --##################################################
@@ -100,22 +105,23 @@ for i = 1, 4 do
 	hl.bind(shiftMod .. " + " .. i, hl.dsp.window.move({ workspace = i, follow = false }))
 end
 hl.bind(mainMod .. " + Tab", hl.dsp.focus({ workspace = "r+1" }))
-hl.bind(mainMod .. " + SHIFT + Tab", hl.dsp.focus({ workspace = "r-1" }))
+hl.bind(shiftMod .. " + Tab", hl.dsp.focus({ workspace = "r-1" }))
 --#/# bind = SUPER + ←/↑/→/↓,, -- Focus in direction
 for i = 1, 4 do
-	local arrowkey = { "Left", "Right", "Up", "Down", "BracketLeft", "BracketRight" }
-	local focusdir = { "l", "r", "u", "d", "l", "r" }
-	hl.bind("SUPER + " .. arrowkey[i], hl.dsp.focus({ direction = focusdir[i] }))
+	local arrowkey = { "Left", "Right", "Up", "Down" }
+	local focusdir = { "l", "r", "u", "d" }
+	hl.bind(mainMod .. " + " .. arrowkey[i], hl.dsp.focus({ direction = focusdir[i] }))
 end
 --#/# bind = SUPER + SHIFT, ←/↑/→/↓,, -- Move in direction
 for i = 1, 4 do
 	local arrowkey = { "Left", "Right", "Up", "Down" }
 	local focusdir = { "l", "r", "u", "d" }
-	hl.bind("SUPER + SHIFT + " .. arrowkey[i], hl.dsp.window.move({ direction = focusdir[i] }))
+	hl.bind(shiftMod .. " + " .. arrowkey[i], hl.dsp.window.move({ direction = focusdir[i] }))
 end
 --# Window split ratio
-hl.bind("SUPER + Semicolon", hl.dsp.layout("splitratio -0.1"), { repeating = true })
-hl.bind("SUPER + Apostrophe", hl.dsp.layout("splitratio +0.1"), { repeating = true })
+hl.bind(mainMod .. " + Semicolon", hl.dsp.layout("splitratio -0.1"), { repeating = true })
+hl.bind(mainMod .. " + Apostrophe", hl.dsp.layout("splitratio +0.1"), { repeating = true })
+
 --##################################################
 -- MOUSE
 --##################################################
@@ -128,7 +134,3 @@ hl.bind(shiftMod .. " + mouse_down", hl.dsp.window.move({ workspace = "r+1", fol
 hl.bind(shiftMod .. " + mouse_up", hl.dsp.window.move({ workspace = "r-1", follow = true }))
 hl.bind(mainMod .. " + mouse_right", hl.dsp.focus({ workspace = "+1" }))
 hl.bind(mainMod .. " + mouse_left", hl.dsp.focus({ workspace = "-1" }))
-hl.bind(shiftMod .. " + mouse_right", hl.dsp.window.move({ workspace = "r+1", follow = true }))
-hl.bind(shiftMod .. " + mouse_left", hl.dsp.window.move({ workspace = "r-1", follow = true }))
-hl.bind("ALT + mouse:272", hl.dsp.window.drag(), { mouse = true }) -- ALT + LMB: Move a window by dragging more than 10px.
-hl.bind("ALT + mouse:272", hl.dsp.window.resize(), { mouse = true }) -- ALT + LMB: Floats a window by clicking

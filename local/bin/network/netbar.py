@@ -62,10 +62,9 @@ def parse_info_nm() -> int:
 
 
 def parse_info_joint(iface: str) -> tuple[str, float, float, int]:
-    info = run(["iw", "dev", iface, "link"]).splitlines()
     rx_bitrate = tx_bitrate = iwd_strength = 0
     network = "Disconnected"
-    for line in info:
+    for line in run(["iw", "dev", iface, "link"]).splitlines():
         line = line.lstrip()
         if line.startswith("rx bitrate:"):
             rx_bitrate = float(line.split()[2])

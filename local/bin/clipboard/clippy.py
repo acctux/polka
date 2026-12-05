@@ -11,7 +11,7 @@ MAX_ENTRIES = 27
 def run_cmd(
     cmd: list[str],
     check: bool,
-    input_text: str | None,
+    input_text: str | None = None,
 ) -> str:
     try:
         out = subprocess.run(
@@ -36,9 +36,8 @@ def run_fuzz(
     clear_option: str = "Clear History",
     xmargin: int = 10,
 ) -> None:
-    lengths = [len(txt) for txt in menu_map]
-    menu_width = min(max_w, max(lengths))
-    separator = "—" * (menu_width)
+    menu_width = min(max_w, max([len(txt) for txt in menu_map]))
+    separator = "—" * menu_width
     options = [clear_option, separator] + list(menu_map.keys())
     input_data = "\n".join(options)
     selection = run_cmd(
@@ -56,34 +55,17 @@ def run_fuzz(
     if not selection or selection == separator:
         return
     elif selection == clear_option:
-        run_cmd(
-            ["cliphist", "wipe"],
-            check=False,
-            input_text=None,
-        )
+        run_cmd(["cliphist", "wipe"], check=False)
         return
     if line := menu_map.get(selection):
-        decoded = run_cmd(
-            ["cliphist", "decode"],
-            check=True,
-            input_text=line,
-        )
+        decoded = run_cmd(["cliphist", "decode"], check=True, input_text=line)
         if decoded:
-            run_cmd(
-                ["wl-copy"],
-                check=True,
-                input_text=decoded,
-            )
+            run_cmd(["wl-copy"], check=True, input_text=decoded)
 
 
 def get_menu_map() -> dict[str, str]:
-    raw_output = run_cmd(
-        ["cliphist", "list"],
-        check=True,
-        input_text=None,
-    )
     menu_map = {}
-    for line in raw_output.splitlines():
+    for line in run_cmd(["cliphist", "list"], check=True).splitlines():
         parts = line.split(maxsplit=1)
         display_text = parts[1] if len(parts) > 1 else parts[0]
         menu_map[display_text] = line

@@ -5,6 +5,14 @@ require("preview-sqlite").setup()
 require("preview-epub"):setup()
 
 -- ---------------------------------------------------------------------------
+-- BORDER
+-- ---------------------------------------------------------------------------
+require("full-border"):setup({
+	-- Available values: "plain", "rounded"
+	set = "rounded",
+})
+
+-- ---------------------------------------------------------------------------
 -- MOUNTING
 -- ---------------------------------------------------------------------------
 require("gvfs"):setup({
@@ -67,11 +75,3 @@ function Linemode:size_and_mtime()
 	local size = self._file:size()
 	return string.format("%s %s", size and ya.readable_size(size) or "-", time)
 end
-
--- ---------------------------------------------------------------------------
--- BORDER
--- ---------------------------------------------------------------------------
-require("full-border"):setup({
-	-- Available values: "plain", "rounded"
-	set = "rounded",
-})

@@ -1,54 +1,59 @@
--- ######## Window rules ########
+-- ######## Ignore maximize requests from all apps. ########
 local suppressMaximizeRule = hl.window_rule({
-	-- Ignore maximize requests from all apps. You'll probably like this.
 	name = "suppress-maximize-events",
 	match = { class = ".*" },
 	suppress_event = "maximize",
 })
+
+-- ######## Window rules ########
 -- Disable blur for xwayland context menus
 hl.window_rule({ match = { class = "^()$", title = "^()$" }, no_blur = true })
 
 -- Floating
-hl.window_rule({ match = { title = "^(Open File)(.*)$" }, center = true })
-hl.window_rule({ match = { title = "^(Open File)(.*)$" }, float = true })
-hl.window_rule({ match = { title = "^(Select a File)(.*)$" }, center = true })
-hl.window_rule({ match = { title = "^(Select a File)(.*)$" }, float = true })
-hl.window_rule({ match = { title = "^(Open Folder)(.*)$" }, center = true })
-hl.window_rule({ match = { title = "^(Open Folder)(.*)$" }, float = true })
-hl.window_rule({ match = { title = "^(Save As)(.*)$" }, center = true })
-hl.window_rule({ match = { title = "^(Save As)(.*)$" }, float = true })
-hl.window_rule({ match = { title = "^(Library)(.*)$" }, center = true })
-hl.window_rule({ match = { title = "^(Library)(.*)$" }, float = true })
-hl.window_rule({ match = { title = "^(File Upload)(.*)$" }, center = true })
-hl.window_rule({ match = { title = "^(File Upload)(.*)$" }, float = true })
-hl.window_rule({ match = { title = "^(.*)(wants to save)$" }, center = true })
-hl.window_rule({ match = { title = "^(.*)(wants to save)$" }, float = true })
-hl.window_rule({ match = { title = "^(.*)(wants to open)$" }, center = true })
-hl.window_rule({ match = { title = "^(.*)(wants to open)$" }, float = true })
+hl.window_rule({ match = { title = "^(Open File)(.*)$" }, center = true, float = true })
+hl.window_rule({ match = { title = "^(Select a File)(.*)$" }, center = true, float = true })
+hl.window_rule({ match = { title = "^(Open Folder)(.*)$" }, center = true, float = true })
+hl.window_rule({ match = { title = "^(Save As)(.*)$" }, center = true, float = true })
+hl.window_rule({ match = { title = "^(Library)(.*)$" }, center = true, float = true })
+hl.window_rule({ match = { title = "^(File Upload)(.*)$" }, center = true, float = true })
+hl.window_rule({ match = { title = "^(.*)(wants to save)$" }, center = true, float = true })
+hl.window_rule({ match = { title = "^(.*)(wants to open)$" }, center = true, float = true })
+hl.window_rule({ match = { title = "^Opening.*" }, float = true, center = true })
 
--- Picture-in-Picture
-hl.window_rule({ match = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" }, float = true })
-hl.window_rule({ match = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" }, keep_aspect_ratio = true })
+hl.window_rule({ match = { class = "^(zenity)$" }, float = true, center = true })
+hl.window_rule({ match = { class = "^(xdg-desktop-portal-gtk)$" }, float = true, center = true })
 hl.window_rule({
-	match = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" },
-	move = { "(monitor_w*0.73)", "(monitor_h*0.72)" },
+	match = { class = "^(satty)$" },
+	float = true,
+	size = { 700, 600 },
 })
 hl.window_rule({
-	match = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" },
-	size = { "(monitor_w*0.25)", "(monitor_h*0.25)" },
+	match = { class = "^(imv)$" },
+	float = true,
+	size = { 1000, 800 },
 })
+hl.window_rule({
+	match = { title = "^(Authentication Required|Unlock Keyring|Login|qt-sudo)$" },
+	float = true,
+	center = true,
+})
+
 -- Picture-in-Picture
 hl.window_rule({
 	name = "Picture-in-Picture",
 	match = {
 		title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$",
 	},
+	size = { "(monitor_w*0.25)", "(monitor_h*0.25)" },
+	move = { "(monitor_w*0.73)", "(monitor_h*0.72)" },
+	keep_aspect_ratio = true,
 	float = true,
 	pin = true,
 	focus_on_activate = false,
 	no_initial_focus = true,
 	suppress_event = "activate",
 })
+
 -- Screen sharing
 hl.window_rule({ match = { title = ".*is sharing (a window|your screen).*" }, float = true })
 hl.window_rule({ match = { title = ".*is sharing (a window|your screen).*" }, pin = true })
@@ -56,24 +61,57 @@ hl.window_rule({
 	match = { title = ".*is sharing (a window|your screen).*" },
 	move = { "(monitor_w*.5-window_w*.5)", "(monitor_h-window_h-12)" },
 })
+
 -- -- --- Tearing ---
--- hl.window_rule({ match = { title = ".*\\.exe" }, immediate = true })
--- hl.window_rule({ match = { class = "^(steam_app).*" }, immediate = true })
---
+hl.window_rule({ match = { title = ".*\\.exe" }, immediate = true })
+hl.window_rule({ match = { class = "^(steam_app).*" }, immediate = true })
+
 -- No shadow for tiled windows
 hl.window_rule({ match = { float = 0 }, no_shadow = true })
+
+-- Opacity overrides
+hl.window_rule({
+	match = { class = "^(steam_app_default)$" },
+	opacity = "1.0 override",
+})
+hl.window_rule({
+	match = { class = "^(eden)$" },
+	opacity = "1.0 override",
+})
+hl.window_rule({
+	match = { class = "^(Ryujinx)$" },
+	opacity = "1.0 override",
+})
+hl.window_rule({
+	match = { class = "^(mpv)$" },
+	opacity = "1.0 override",
+})
+hl.window_rule({
+	match = { class = "^(rpcs3)$" },
+	opacity = "1.0 override",
+})
+hl.window_rule({
+	match = { class = "^(virt-manager)$" },
+	opacity = "1.0 override",
+})
+hl.window_rule({
+	match = { title = ".*YouTube.*" },
+	opacity = "1.0 override",
+})
+hl.window_rule({
+	match = { title = ".*Concept Videos.*" },
+	opacity = "1.0 override",
+})
+
+-- ######## Layer rules ########
 -- No animations
 hl.layer_rule({ match = { namespace = "gtk4-layer-shell" }, no_anim = true })
--- ######## Layer rules ########
-hl.layer_rule({
-	match = { namespace = "^(swaync)$" },
-	blur = true,
-	-- no_anim = true,
-	blur_popups = true,
-	ignore_alpha = 0.1,
-})
+hl.layer_rule({ match = { namespace = "^(selection)$" }, no_anim = true, blur = false })
+
+-- Blur
 hl.layer_rule({
 	match = { namespace = "^(swaync-control-center|swaync-notification-window|swaync-client)$" },
+	-- no_anim = true,
 	blur = true,
 	blur_popups = true,
 	ignore_alpha = 0.1,
@@ -95,95 +133,4 @@ hl.layer_rule({
 	blur = true,
 	blur_popups = true,
 	ignore_alpha = 0.1,
-})
-hl.layer_rule({
-	match = { namespace = "^(selection)$" },
-	no_anim = true,
-	blur = false,
-})
--- ######## Window rules ########
-hl.window_rule({
-	match = { class = "^(satty)$" },
-	float = true,
-	size = { 700, 600 },
-})
-hl.window_rule({
-	match = { class = "^(imv)$" },
-	float = true,
-	size = { 1000, 800 },
-})
-hl.window_rule({
-	match = { class = "^(zenity)$" },
-	float = true,
-	center = true,
-})
-hl.window_rule({
-	match = {
-		title = "^(Authentication Required|Unlock Keyring|Login|qt-sudo)$",
-	},
-	float = true,
-	center = true,
-})
-hl.window_rule({
-	match = { title = "^Opening.*" },
-	float = true,
-	center = true,
-})
-hl.window_rule({
-	match = { class = "^(xdg-desktop-portal-gtk)$" },
-	float = true,
-	center = true,
-})
--- hl.window_rule({
--- 	match = { class = "^(org\\.gnome\\.Nautilus)$" },
--- 	float = true,
--- 	center = true,
--- })
-hl.window_rule({
-	match = { class = "^(org\\.gnome\\.baobab)$" },
-	float = true,
-	center = true,
-	size = { 1000, 800 },
-})
-
--- ######## Opacity overrides ########
-hl.window_rule({
-	match = { class = "^(steam_app_default)$" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { class = "^(com\\.ayugram\\.desktop)$" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { class = "^(eden)$" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { class = "^(Ryujinx)$" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { class = "^(mpv)$" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { class = "^(rpcs3)$" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { title = ".*YouTube.*" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { title = ".*Concept Videos.*" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { title = ".*FlickyStream.*" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { class = "^(virt-manager)$" },
-	opacity = "1.0 override",
 })
