@@ -20,6 +20,7 @@ alias grep='grep --color=auto'
 alias cx='chmod +x'
 alias lg='lazygit'
 alias st='systemctl-tui'
+alias sst='sudo systemctl-tui'
 alias dotsync='~/.local/bin/dotsync/dotsync.py'
 export PATH="$PATH:/home/nick/Polka/local/bin"
 function y() {

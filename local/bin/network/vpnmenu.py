@@ -171,30 +171,65 @@ class NetworkManager:
         )
 
     def menu(self) -> None:
-        options = [
-            "Wi-Fi Manager",
-            "VPN Menu",
-            "Change Wi-Fi Backend",
-            "Cancel",
-        ]
-        choice = self.fuzzel_menu(options)
+        choice = self.fuzzel_menu(
+            [
+                "Wi-Fi Manager",
+                "VPN Menu",
+                "Change Wi-Fi Backend",
+                "Cancel",
+            ]
+        )
+
         if choice == "Wi-Fi Manager":
-            procs_dict = {p.name() for p in psutil.process_iter(attrs=["name"])}
-            if "NetworkManager" in procs_dict:
-                self._run(["kitty", "nmtui"], False)
-            elif "iwd" in procs_dict:
-                self._run(["kitty", "impala"], False)
+            running = {
+                process.info["name"]
+                for process in psutil.process_iter(attrs=["name"])
+                if process.info["name"]
+            }
+            terminal_cmd = ""
+            if "NetworkManager" in running:
+                terminal_cmd = ["kitty", "nmtui"]
+            elif "iwd" in running:
+                terminal_cmd = ["kitty", "impala"]
+            if terminal_cmd:
+                self._run(terminal_cmd, False)
             else:
                 log.warning("No Wi-Fi backend running")
+
         elif choice == "VPN Menu":
             vpn_l = self.vpn_list.read_text().splitlines()
-            xtra_l = ["Disconnect", "Cancel"]
-            border = ["─" * max(map(len, vpn_l + xtra_l))]
-            vpn_name = self.fuzzel_menu(vpn_l + border + xtra_l)
-            if vpn_name and vpn_name != "Cancel":
-                self.connect_vpn(vpn_name)
+            settings_option = "Set WG Confs"
+            cancel_option = "Cancel"
+            border = "─" * max(
+                map(len, vpn_l + [settings_option, cancel_option, "Disconnect"])
+            )
+
+            selection = self.fuzzel_menu(
+                vpn_l + [border, "Disconnect", settings_option, cancel_option]
+            )
+
+            if selection in ("", cancel_option, border):
+                return
+            if selection == settings_option:
+                settings_script = Path.home() / ".local/bin/network/wg-settings.py"
+                self._run(
+                    [
+                        "kitty",
+                        "--hold",
+                        "sudo",
+                        "-A",
+                        sys.executable,
+                        str(settings_script),
+                    ],
+                    False,
+                )
+                return
+
+            self.connect_vpn(selection)
+
         elif choice == "Change Wi-Fi Backend":
             self.reset_wifi()
+
         elif choice in ("Cancel", ""):
             sys.exit(0)
 
