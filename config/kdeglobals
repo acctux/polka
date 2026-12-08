@@ -1,6 +1,3 @@
-[Icons]
-Theme=WhiteSur-dark
-
 [ColorEffects:Disabled]
 Color=56,56,56
 ColorAmount=0
@@ -94,11 +91,15 @@ ForegroundVisited=179,13,191
 [General]
 ColorScheme=Sweet-Ambar-Blue
 Name=Sweet-Ambar-Blue
-shadeSortColumn=true
 TerminalApplication=kitty
+shadeSortColumn=true
+
+[Icons]
+Theme=WhiteSur-dark
 
 [KDE]
 contrast=4
+widgetStyle=qt6ct-style
 
 [WM]
 activeBackground=47,52,63
@@ -107,4 +108,3 @@ activeForeground=211,218,227
 inactiveBackground=47,52,63
 inactiveBlend=47,52,63
 inactiveForeground=102,106,115
-
