@@ -154,7 +154,7 @@ async def notify_and_listen(emails: list[tuple[str, str, str]]) -> None:
                         subject,
                         ["default", ""],
                         {"urgency": Variant("y", 1)},
-                        -1,
+                        5000,
                     ],
                 )
             )

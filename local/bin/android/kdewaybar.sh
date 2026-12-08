@@ -1,35 +1,14 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-ICON=""
-ANDROID_MOUNT="/run/media/$(whoami)/Phone/Internal" # Dynamic path based on the username
-DISCONNECTED="{\"text\": \"\"}"
-CONNECTED="{\"text\": \"$ICON\", \"tooltip\": \"Phone connected\t\n\nLeft: Mount Phone\t\nMiddle: Scrcpy\t\nRight: SMS\", \"class\": \"connected\"}"
-MOUNTED="{\"text\": \"$ICON\", \"tooltip\": \"Phone mounted\", \"class\": \"mounted\"}"
-STATE="$DISCONNECTED"
+icon=''
+mount_dir="$HOME/Phone/Internal shared storage"
 
-is_phone_mounted() {
-  if [ ! -d "$ANDROID_MOUNT" ]; then
-    return 1
-  fi
-  if [ -z "$(find "$ANDROID_MOUNT" -maxdepth 1 -type d)" ]; then
-    return 1
-  fi
-  return 0
-}
-
-is_reachable() {
-  if kdeconnect-cli -l | grep -iq "paired and reachable"; then
-    return 0
+if kdeconnect-cli --list-available 2>/dev/null | grep -qi 'paired and reachable'; then
+  if [[ -L "$mount_dir" && -d "$mount_dir" ]]; then
+    printf '{"text":"%s","tooltip":"Phone mounted\\t\\n\\nLeft: Unmount Phone\\t\\nMiddle: Scrcpy\\t\\nRight: SMS\\t","class":"mounted"}\n' "$icon"
   else
-    return 1
+    printf '{"text":"%s","tooltip":"Phone connected\\t\\n\\nLeft: Mount Phone\\t\\nMiddle: Scrcpy\\t\\nRight: SMS\\t","class":"connected"}\n' "$icon"
   fi
-}
-
-if is_reachable; then
-  STATE="$CONNECTED"
-  if is_phone_mounted; then
-    STATE="$MOUNTED"
-  fi
+else
+  printf '{"text":""}\n'
 fi
-
-echo "$STATE"

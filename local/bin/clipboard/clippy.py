@@ -4,8 +4,8 @@ import subprocess
 from pathlib import Path
 
 CONF_PATH = Path.home() / ".config" / "fuzzel" / "clipboard.ini"
-MAX_WIDTH = 44
-MAX_ENTRIES = 27
+MAX_WIDTH = 48
+MAX_ENTRIES = 32
 
 
 def run_cmd(
@@ -36,8 +36,8 @@ def run_fuzz(
     clear_option: str = "Clear History",
     xmargin: int = 10,
 ) -> None:
-    menu_width = min(max_w, max([len(txt) for txt in menu_map]))
-    separator = "—" * menu_width
+    menu_width: int = min(max_w, max([len(txt) for txt in menu_map]))
+    separator = "—" * (menu_width + 3)
     options = [clear_option, separator] + list(menu_map.keys())
     input_data = "\n".join(options)
     selection = run_cmd(

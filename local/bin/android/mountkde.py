@@ -1,186 +1,161 @@
 #!/usr/bin/env python3
 
-import os
-import re
-import shutil
+import asyncio
+import logging
 import subprocess
 import sys
-import time
 from pathlib import Path
 
-PHONE_PATH = Path.home() / "Phone"
-MOUNTS = {
-    "/storage/emulated/0": PHONE_PATH / "Internal",
-    "/storage/0000-0000": PHONE_PATH / "SD",
-}
-SSH_KEY = Path.home() / ".config" / "kdeconnect" / "privateKey.pem"
-PHONE_ICON = Path("/usr/share/icons/WhiteSur-dark/places/scalable/folder-android.svg")
+from dbus_fast import Message, MessageType
+from dbus_fast.aio import MessageBus
+
+PHONE = Path.home() / "Phone"
+ICON = Path("/usr/share/icons/WhiteSur-dark/places/scalable/folder-android.svg")
+log = logging.getLogger("phone-toggle")
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s: %(message)s",
+)
 
 
-def select_device():
+def select_device() -> str:
     result = subprocess.run(
-        ["kdeconnect-cli", "-l"],
-        text=True,
+        ["kdeconnect-cli", "--list-available"],
         capture_output=True,
-        check=True,
-    ).stdout.strip()
-    if not result:
-        sys.exit("No KDE Connect devices found.")
-
-    devices = re.findall(r"- .*?: ([a-f0-9]{8,})", result, re.IGNORECASE)
-    if not devices:
-        sys.exit("No KDE Connect devices found.")
-    if len(devices) == 1:
-        return devices[0]
-    else:
-        return devices
-
-
-def activate_sftp(device_id):
-    subprocess.run(
-        [
-            "dbus-send",
-            "--session",
-            "--dest=org.kde.kdeconnect",
-            "--print-reply",
-            f"/modules/kdeconnect/devices/{device_id}/sftp",
-            "org.kde.kdeconnect.device.sftp.mountAndWait",
-        ],
+        text=True,
         check=True,
     )
-
-
-def detect_host(device_id):
-    time.sleep(3)
-    result = subprocess.run(
-        ["mount"],
-        text=True,
-        check=False,
-        capture_output=True,
-    )
-
     for line in result.stdout.splitlines():
-        if device_id in line and "kdeconnect" in line:
-            match = re.search(r"kdeconnect@([0-9.]+)", line)
-            if match:
-                return match.group(1)
+        if line.startswith("- ") and ": " in line:
+            device_id = line.split(": ", 1)[1].split(" on ", 1)[0].strip()
+            if device_id:
+                return device_id
+    raise RuntimeError("No KDE Connect devices found.")
 
-    sys.exit("Failed to detect KDE Connect mount.")
 
-
-def get_ssh_port(host):
-    result = subprocess.run(
-        ["ss", "-tnp"],
-        text=True,
-        capture_output=True,
-        check=False,
+async def run(*args: str) -> tuple[int, str]:
+    process = await asyncio.create_subprocess_exec(
+        *args,
+        stdout=asyncio.subprocess.DEVNULL,
+        stderr=asyncio.subprocess.PIPE,
     )
-
-    for line in result.stdout.splitlines():
-        if host in line and "ssh" in line:
-            return line.split()[4].rsplit(":", 1)[-1]
-
-    sys.exit("Failed to detect SSH port.")
+    _, stderr = await process.communicate()
+    return process.returncode or 0, stderr.decode(errors="replace").strip()
 
 
-def set_phone_icon():
-    PHONE_PATH.mkdir(parents=True, exist_ok=True)
-    if not PHONE_ICON.exists():
-        print(f"Icon not found: {PHONE_ICON}")
-        return
-
-    result = subprocess.run(
-        [
-            "gio",
-            "set",
-            str(PHONE_PATH),
-            "metadata::custom-icon",
-            PHONE_ICON.as_uri(),
-        ],
-        text=True,
-        capture_output=True,
-        check=False,
-    )
-    if result.returncode:
-        print(f"Failed to set icon: {result.stderr}", file=sys.stderr)
-    else:
-        print(f"Custom icon set for {PHONE_PATH}")
-
-
-def mount_storage(host, port):
-    options = (
-        f"rw,nosuid,nodev,IdentityFile={SSH_KEY},port={port},"
-        f"uid={os.getuid()},gid={os.getgid()},allow_other"
-    )
-
-    for remote, mount_point in MOUNTS.items():
-        mount_point.mkdir(parents=True, exist_ok=True)
-        result = subprocess.run(
-            [
-                "sshfs",
-                "-o",
-                options,
-                f"kdeconnect@{host}:{remote}",
-                str(mount_point),
-            ],
-            text=True,
-            capture_output=True,
-            check=False,
+async def call(bus: MessageBus, device_id: str, method: str):
+    reply = await bus.call(
+        Message(
+            destination="org.kde.kdeconnect",
+            path=f"/modules/kdeconnect/devices/{device_id}/sftp",
+            interface="org.kde.kdeconnect.device.sftp",
+            member=method,
         )
-        if result.returncode:
-            print(f"Failed to mount {mount_point}", file=sys.stderr)
+    )
+    if reply.message_type == MessageType.ERROR:
+        detail = reply.body[0] if reply.body else "Unknown D-Bus error"
+        raise RuntimeError(f"{method} failed: {detail}")
+    return reply.body
 
 
-def unmount_storage():
-    for mount_point in MOUNTS.values():
-        if mount_point.is_mount():
-            result = subprocess.run(
-                [
-                    "fusermount3",
-                    "-u",
-                    str(mount_point),
-                ],
-                text=True,
-                capture_output=True,
-                check=False,
-            )
-            if result.returncode:
-                print(f"Failed to unmount {mount_point}", file=sys.stderr)
-            else:
-                print(f"Unmounted {mount_point}")
+async def mount_path(bus: MessageBus, device_id: str) -> Path:
+    body = await call(bus, device_id, "mountPoint")
+    if not body or not isinstance(body[0], str):
+        raise RuntimeError(f"Unexpected mountPoint response: {body!r}")
+    return Path(body[0])
 
-    if any(mount_point.is_mount() for mount_point in MOUNTS.values()):
-        print("Not removing Phone: a mount point is still mounted.", file=sys.stderr)
-        return
 
+async def mount(bus: MessageBus, device_id: str) -> None:
+    await call(bus, device_id, "mountAndWait")
+
+    path = await mount_path(bus, device_id)
+    await asyncio.sleep(0.5)
+    if not path.is_mount():
+        raise RuntimeError(f"KDE Connect mount not found: {path}")
+
+    body = await call(bus, device_id, "getDirectories")
+    if not body or not isinstance(body[0], dict):
+        raise RuntimeError(f"Unexpected getDirectories response: {body!r}")
+
+    PHONE.mkdir(parents=True, exist_ok=True)
+    for remote_path, value in body[0].items():
+        label = value.value
+        if not label or Path(label).name != label or label in {".", ".."}:
+            raise RuntimeError(f"Unsafe storage label: {label!r}")
+        (PHONE / label).symlink_to(remote_path, target_is_directory=True)
+
+    if ICON.exists():
+        code, error = await run(
+            "gio", "set", str(PHONE), "metadata::custom-icon", ICON.as_uri()
+        )
+        if code:
+            log.warning("Could not set folder icon: %s", error)
+    else:
+        log.warning("Icon not found: %s", ICON)
+
+    log.info("Mounted %s; links are in %s", device_id, PHONE)
+
+
+async def unmount(bus: MessageBus, device_id: str) -> None:
+    path = await mount_path(bus, device_id)
     try:
-        if not all(not any(mount_point.iterdir()) for mount_point in MOUNTS.values()):
-            print("Not removing Phone: a mount point is not empty.", file=sys.stderr)
-            return
+        await call(bus, device_id, "unmount")
+    except RuntimeError:
+        log.exception("D-Bus unmount failed")
 
-        if PHONE_PATH.is_dir():
-            shutil.rmtree(PHONE_PATH)
-            print(f"Removed {PHONE_PATH}")
-    except OSError as error:
-        print(f"Could not check or remove {PHONE_PATH}: {error}", file=sys.stderr)
+    if path.is_mount():
+        code, error = await run("fusermount3", "-u", str(path))
+        if code and path.is_mount():
+            raise RuntimeError(error or "fusermount3 failed")
+
+    if path.is_mount():
+        raise RuntimeError(f"Mount is still active: {path}")
+
+    if PHONE.is_dir() and not PHONE.is_symlink():
+        for item in PHONE.iterdir():
+            if item.is_symlink():
+                item.unlink()
+        try:
+            PHONE.rmdir()
+        except OSError:
+            log.info("Left non-empty folder in place: %s", PHONE)
+
+    log.info("Unmounted %s", path)
 
 
-def main():
-    internal_mount = MOUNTS["/storage/emulated/0"]
-    if internal_mount.is_mount():
-        unmount_storage()
-        return
+async def toggle(device_id: str) -> None:
+    bus = await MessageBus().connect()
+    try:
+        body = await call(bus, device_id, "isMounted")
+        if not body or not isinstance(body[0], bool):
+            raise RuntimeError(f"Unexpected isMounted response: {body!r}")
 
-    device_id = select_device()
-    print(f"Found {device_id}")
+        if body[0]:
+            await unmount(bus, device_id)
+        else:
+            if PHONE.is_symlink():
+                raise RuntimeError(f"{PHONE} must not be a symlink.")
 
-    activate_sftp(device_id)
-    host = detect_host(device_id)
-    port = get_ssh_port(host)
-    set_phone_icon()
-    mount_storage(host, port)
+            if PHONE.is_dir():
+                entries = list(PHONE.iterdir())
+                if entries and all(item.is_symlink() for item in entries):
+                    for item in entries:
+                        item.unlink()
+                elif entries:
+                    raise RuntimeError(f"{PHONE} exists and isn't empty.")
 
-    print(f"Mounted {device_id} at {PHONE_PATH}")
+            await mount(bus, device_id)
+    finally:
+        bus.disconnect()
+
+
+def main() -> None:
+    try:
+        asyncio.run(toggle(select_device()))
+    except (OSError, RuntimeError, subprocess.CalledProcessError):
+        log.exception("Phone mount toggle failed")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

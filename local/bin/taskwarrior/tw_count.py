@@ -19,19 +19,20 @@ def main():
     if not data:
         print(json.dumps({"text": ""}))
         return
-    urgent = False
-    tasks = []
+    way_class = ""
+    task_lines: list[str] = []
     for task in data:
+        desc = task.get("description")
+        task_lines.append(f"• {desc}\t")
         urgency: float = task.get("urgency")
-        tasks.append(task.get("description"))
         if urgency >= 8:
-            urgent = True
-    sum_tasks = len(tasks)
-    tooltip = f"Active: {sum_tasks}\t\n" + "\n".join(f"• {t}\t" for t in tasks)
-    output = {
+            way_class = "critical"
+    sum_tasks = str(len(task_lines))
+    tooltip: str = f"Active: {sum_tasks}\t\n" + "\n".join(task_lines)
+    output: dict[str, str] = {
         "text": sum_tasks,
         "tooltip": tooltip,
-        "class": "critical" if urgent else "",
+        "class": way_class,
     }
     print(json.dumps(output))
 

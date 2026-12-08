@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
 
-CACHE="$HOME/.cache/keyboard_waybar/wvkbd_last_signal"
-PID="$HOME/.cache/keyboard_waybar/wvkbd.pid"
+DIR="$HOME/.cache/keyboard_waybar"
+PID="$DIR/wvkbd.pid"
 
-mkdir -p "$HOME/.cache/keyboard_waybar"
+mkdir -p "$DIR"
 
-if [[ ! -f "$PID" ]] || ! kill -0 "$(cat "$PID")" 2>/dev/null; then
+if [[ -f "$PID" ]]; then
+  read -r pid <"$PID"
+else
+  pid=""
+fi
+
+if [[ -z "$pid" ]] || ! kill -0 "$pid" 2>/dev/null; then
   /usr/sbin/wvkbd-mobintl \
     -L 260 \
     --fn "Liberation Sans 22" \
@@ -22,12 +28,7 @@ if [[ ! -f "$PID" ]] || ! kill -0 "$(cat "$PID")" 2>/dev/null; then
     --landscape-layers landscape,cyrillic,landscapespecial \
     &
   echo "$!" >"$PID"
-  echo 1 >"$CACHE"
   exit 0
 fi
 
-last=$(cat "$CACHE" 2>/dev/null || echo 2)
-sig=$((last == 2 ? 1 : 2))
-
-kill -SIGUSR"$sig" "$(cat "$PID")"
-echo "$sig" >"$CACHE"
+kill -s RTMIN "$pid"

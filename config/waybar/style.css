@@ -276,18 +276,18 @@ tooltip label {
 }
 
 /* === Hover Effects === */
-box:hover>#custom-kdeconnect,
-box:hover>#custom-timer,
-box:hover>#custom-email,
-box:hover>#custom-steam,
+box:hover > #custom-kdeconnect,
+box:hover > #custom-timer,
+box:hover > #custom-email,
+box:hover > #custom-steam,
 #backlight:hover,
-box:hover>#custom-tuned,
-box:hover>#custom-fav,
-box:hover>#custom-deluge,
-box:hover>#custom-telegram,
+box:hover > #custom-tuned,
+box:hover > #custom-fav,
+box:hover > #custom-deluge,
+box:hover > #custom-telegram,
 #bluetooth:hover,
-box:hover>#custom-wifi,
-box:hover>#custom-volume {
+box:hover > #custom-wifi,
+box:hover > #custom-volume {
   box-shadow: inset 0 0 0 1px #00ff99;
   color: #33ccff;
 }
@@ -297,7 +297,7 @@ box:hover>#custom-volume {
   padding-left: 2px;
 }
 
-box:hover>#custom-timer {
+box:hover > #custom-timer {
   border-radius: 5px;
 }
 
@@ -308,13 +308,13 @@ box:hover>#custom-timer {
   color: #00ff99;
 }
 
-box:hover>#custom-weather,
-box:hover>#custom-logo,
-box:hover>#custom-updates,
-box:hover>#custom-kb-switch,
+box:hover > #custom-weather,
+box:hover > #custom-logo,
+box:hover > #custom-updates,
+box:hover > #custom-kb-switch,
 #clock:hover,
-box:hover>#custom-updates,
-box:hover>#custom-taskwarrior,
+box:hover > #custom-updates,
+box:hover > #custom-taskwarrior,
 #cpu:hover,
 #memory:hover,
 #disk:hover,
@@ -327,7 +327,7 @@ box:hover>#custom-taskwarrior,
 }
 
 #custom-tuned.active,
-box:hover>#custom-tuned.active,
-box:hover>#custom-logo {
+box:hover > #custom-tuned.active,
+box:hover > #custom-logo {
   color: #00ff99;
 }

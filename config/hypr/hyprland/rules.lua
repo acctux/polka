@@ -1,11 +1,15 @@
--- ######## Ignore maximize requests from all apps. ########
+--##################################################
+-- IGNORE MAXIMUM REQUEST ALL APPS
+--##################################################
 local suppressMaximizeRule = hl.window_rule({
 	name = "suppress-maximize-events",
 	match = { class = ".*" },
 	suppress_event = "maximize",
 })
 
--- ######## Window rules ########
+--##################################################
+-- WINDOW RULES
+--##################################################
 -- Disable blur for xwayland context menus
 hl.window_rule({ match = { class = "^()$", title = "^()$" }, no_blur = true })
 

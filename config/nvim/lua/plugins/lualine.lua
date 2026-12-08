@@ -1,3 +1,4 @@
+-- luacheck: globals vim pcall ipairs table
 return {
   "nvim-lualine/lualine.nvim",
   config = function()
@@ -6,15 +7,16 @@ return {
     -- MIT license, see LICENSE for more details.
     -- stylua: ignore
     local colors = {
-      blue = '#0077FF',
-      cyan = '#00ff99',
-      black = '#1b1c21',
-      white = '#F4F5F6',
-      red = '#ff3232',
-      violet = '#33ccff',
-      grey = '#191a1f',
-      green = '#828385',
+      blue = "#0077FF",
+      cyan = "#00ff99",
+      black = "#1b1c21",
+      white = "#F4F5F6",
+      red = "#ff3232",
+      violet = "#33ccff",
+      grey = "#191a1f",
+      green = "#828385",
     }
+
     local bubbles_theme = {
       normal = {
         a = { fg = colors.black, bg = colors.violet },
@@ -30,6 +32,26 @@ return {
         c = { fg = colors.white },
       },
     }
+
+    local function format_lint_status()
+      local bufnr = vim.api.nvim_get_current_buf()
+      local conform = require("conform")
+      local lint = require("lint")
+      local formatters = {}
+      for _, formatter in ipairs(conform.list_formatters(bufnr)) do
+        table.insert(formatters, formatter.name)
+      end
+      local linters = lint.linters_by_ft[vim.bo.filetype] or {}
+      local parts = {}
+      if #formatters > 0 then
+        table.insert(parts, "F:" .. table.concat(formatters, ","))
+      end
+      if #linters > 0 then
+        table.insert(parts, "L:" .. table.concat(linters, ","))
+      end
+      return table.concat(parts, "  ")
+    end
+
     require("lualine").setup({
       options = {
         theme = bubbles_theme,
@@ -37,13 +59,15 @@ return {
         section_separators = { left = "", right = "" },
       },
       sections = {
-        lualine_a = { { "mode", separator = { left = "" }, right_padding = 2 } },
+        lualine_a = {
+          { "mode", separator = { left = "" }, right_padding = 2 },
+        },
         lualine_b = { "filename", "venv-selector", "diagnostics" },
         lualine_c = {
-          "%=", --[[ add your center components here in place of this comment ]]
+          "%=",
         },
         lualine_x = {},
-        lualine_y = { "lsp_status", "progress" },
+        lualine_y = { "lsp_status", format_lint_status, "progress" },
         lualine_z = {
           { "branch", separator = { right = "" }, left_padding = 2 },
         },

@@ -1,4 +1,0 @@
-system:
-  disable_runtime: true
-  postexit_command: /home/nick/Lit/polka/local/bin/power/gamemode.py stop
-  prelaunch_command: /home/nick/Lit/polka/local/bin/power/gamemode.py start
