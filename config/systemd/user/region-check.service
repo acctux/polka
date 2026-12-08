@@ -1,0 +1,6 @@
+[Unit]
+Description=Check network region
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/network/region-check.py

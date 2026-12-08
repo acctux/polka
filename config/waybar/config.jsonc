@@ -93,7 +93,7 @@
     "format-discharging": "{icon}{capacity}%",
     "format-alt": "{icon} {time}",
     "format-full": "",
-    "on-click-right": "kitty jolt",
+    "on-click": "kitty jolt",
     "format-icons": [
       "󰂎",
       "󰁺",

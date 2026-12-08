@@ -23,7 +23,6 @@ WAYBAR_SIGNAL = 11
 #########################
 class ColorFormatter(logging.Formatter):
     def __init__(self) -> None:
-        super().__init__()
         self.colors = {
             logging.INFO: "\033[36m",
             logging.WARNING: "\033[93m",
@@ -39,7 +38,7 @@ class ColorFormatter(logging.Formatter):
         return f"{name}: {msg}"
 
 
-def get_logger(name: str = "NetworkManager") -> logging.Logger:
+def get_logger(name: str) -> logging.Logger:
     logger = logging.getLogger(name)
     if not logger.handlers:
         h = logging.StreamHandler(sys.stderr)
@@ -50,7 +49,7 @@ def get_logger(name: str = "NetworkManager") -> logging.Logger:
     return logger
 
 
-log = get_logger()
+log = get_logger("NetworkManager")
 
 
 #########################
@@ -154,16 +153,14 @@ class NetworkManager:
             if was_running:
                 self._run(service + ["start", "deluged.service"], sudo=False)
 
-    def connect_vpn(self, choice: str, vpn_lines: list[str]) -> None:
-        result = self._run(["ip", "-br", "link"], sudo=False).stdout.splitlines()
-        interfaces: list[str] = [line.split()[0] for line in result]
-        for vpn in vpn_lines:
-            if vpn in interfaces:
-                self._run(["wg-quick", "down", vpn], sudo=False)
-                break
+    def connect_vpn(self, choice: str) -> None:
+        if status := self._run(["wg", "show"], True).stdout:
+            current_vpn = status.splitlines()[0].split(":", 1)[1].strip()
+            if current_vpn:
+                self._run(["wg-quick", "down", current_vpn], sudo=True)
         if choice != "Disconnect":
             time.sleep(0.5)
-            self._run(["wg-quick", "up", choice], sudo=False)
+            self._run(["wg-quick", "up", choice], sudo=True)
             self.update_deluge_interfaces(choice)
         self.update_waybar()
 
@@ -174,7 +171,12 @@ class NetworkManager:
         )
 
     def menu(self) -> None:
-        options = ["Wi-Fi Manager", "VPN Menu", "Change Wi-Fi Backend", "Cancel"]
+        options = [
+            "Wi-Fi Manager",
+            "VPN Menu",
+            "Change Wi-Fi Backend",
+            "Cancel",
+        ]
         choice = self.fuzzel_menu(options)
         if choice == "Wi-Fi Manager":
             procs_dict = {p.name() for p in psutil.process_iter(attrs=["name"])}
@@ -190,7 +192,7 @@ class NetworkManager:
             border = ["─" * max(map(len, vpn_l + xtra_l))]
             vpn_name = self.fuzzel_menu(vpn_l + border + xtra_l)
             if vpn_name and vpn_name != "Cancel":
-                self.connect_vpn(vpn_name, vpn_l)
+                self.connect_vpn(vpn_name)
         elif choice == "Change Wi-Fi Backend":
             self.reset_wifi()
         elif choice in ("Cancel", ""):
@@ -198,4 +200,9 @@ class NetworkManager:
 
 
 if __name__ == "__main__":
-    NetworkManager(FUZZEL_CONFIG, VPN_LIST, WIFI_SERVICES, WAYBAR_SIGNAL).menu()
+    NetworkManager(
+        FUZZEL_CONFIG,
+        VPN_LIST,
+        WIFI_SERVICES,
+        WAYBAR_SIGNAL,
+    ).menu()

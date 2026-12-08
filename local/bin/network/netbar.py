@@ -33,8 +33,7 @@ def get_ufw_status() -> str:
     ufw_status = "UFW Missing"
     if is_running("ufw"):
         for line in Path("/etc/ufw/ufw.conf").read_text().splitlines():
-            line = line.strip()
-            if line.startswith("ENABLED="):
+            if line.strip().startswith("ENABLED="):
                 enabled = line.split("=", 1)[1].lower()
                 if enabled == "yes":
                     ufw_status = "UFW Enabled"

@@ -1,18 +1,24 @@
+# ==========================================
+# ADDITIONAL CONFIG
+# ==========================================
 source "$XDG_CONFIG_HOME/neomutt/secret"
 # ==========================================
-# PATHS
+# ALIAS
 # ==========================================
 set alias_file="$XDG_CONFIG_HOME/neomutt/alias"
 set sort_alias = alias
 set reverse_alias = yes
 source $alias_file # NeoMutt will not automatically source
-set mime_type_query_command = "file --mime-type -b %s"
+# ==========================================
+# HEADER CACHE
+# ==========================================
 set header_cache = "$XDG_CACHE_HOME/neomutt/headers/"
-set mailcap_path = "$XDG_CONFIG_HOME/neomutt/mailcap"
 # ==========================================
 # INTEGRATION
 # ==========================================
-set sendmail="/usr/bin/msmtp"
+set mailcap_path = "$XDG_CONFIG_HOME/neomutt/mailcap"
+set mime_type_query_command = "file --mime-type -b %s"
+set sendmail = "/usr/bin/msmtp"
 set query_command = "khard email --parsable %s"
 bind editor <Tab> complete-query
 bind editor ^T    complete
@@ -26,13 +32,13 @@ set crypt_use_pka
 set crypt_use_gpgme
 set pgp_self_encrypt = yes
 set crypt_autopgp = yes # = may/may not automatically encrypt/sign
-set crypt_autosign=yes
+set crypt_autosign = yes
 # ==========================================
 # SORTING, BEHAVIOR & INTERFACE
 # ==========================================
 auto_view text/html # automatically show html (mailcap uses elinks)
-set ispell="hunspell -t -i utf-8"
-set empty_subject = "Re: your mail"
+set ispell = "hunspell -t -i utf-8"
+set empty_subject = "Re: your email"
 set markers = no
 set mark_old = no # Keep unread mail unread until explicitly opened
 set sort = reverse-threads

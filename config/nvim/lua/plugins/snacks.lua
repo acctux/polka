@@ -7,6 +7,12 @@ return {
           height = 10,
         },
       },
+      lazygit = {
+        win = {
+          width = 0.85,
+          height = 0.85,
+        },
+      },
       picker = {
         layout = {
           layout = {

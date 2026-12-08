@@ -1,0 +1,9 @@
+[Unit]
+Description=Run region check shortly after graphical session starts
+
+[Timer]
+OnActiveSec=4s
+Unit=region-check.service
+
+[Install]
+WantedBy=graphical-session.target
