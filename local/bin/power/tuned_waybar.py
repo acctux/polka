@@ -65,14 +65,17 @@ def output_waybar(index: int) -> None:
 
     tooltip = [f"{state.icon} {state.profile} {state.hz}Hz\t"]
     if active and refresh:
-        tooltip.append(f"{active} {refresh}Hz\t")
+        tooltip.extend(["\nCurrent:", f"{active} {refresh}Hz\t"])
 
+    way_class = ""
+    if active == state.profile:
+        way_class = "active"
     print(
         json.dumps(
             {
                 "text": state.icon,
                 "tooltip": "\n".join(tooltip),
-                "class": "active" if active == state.profile else "",
+                "class": way_class,
             },
             ensure_ascii=False,
         )
