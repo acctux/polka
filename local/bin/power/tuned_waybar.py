@@ -55,7 +55,7 @@ def get_output(command: list[str]) -> str:
 
 def output_waybar(index: int) -> None:
     state = POWER_STATES[index]
-    active = get_output(["tuned-adm", "active"]).partition(":")[2].strip()
+    active = Path("/etc/tuned/active_profile").read_text().strip()
     refresh = ""
 
     for token in get_output(["hyprctl", "monitors"]).split():
@@ -96,6 +96,10 @@ def main() -> None:
         subprocess.run(
             [str(POWER_SCRIPT), state.profile, str(state.hz)],
             check=True,
+        )
+        subprocess.run(
+            ["pkill", f"-RTMIN+{WAYBAR_SIGNAL}", "waybar"],
+            check=False,
         )
 
 

@@ -5,31 +5,27 @@ import subprocess
 import time
 from pathlib import Path
 
-KEYWORDS = ["linux-", "python-", "nvidia-", "fuse", "systemd"]
-MAX_TOOLTIP_LINES = 24
-THRESHOLD = 50
-THRESHOLD_YELLOW = 75
-THRESHOLD_RED = 100
+MAX_TOOLTIP = 24
+THRESHOLD = 25
+YELLOW = 50
+RED = 100
 
 
 def get_updates() -> list[str]:
     while Path("/var/lib/pacman/db.lck").exists():
         time.sleep(1)
+    pkgs = []
     try:
-        output = subprocess.check_output(
-            ["checkupdates"],
-            text=True,
-        ).splitlines()
-        return [line.split()[0] for line in output]
+        for line in subprocess.check_output(["checkupdates"], text=True).splitlines():
+            pkgs.append(line.split()[0])
+        return pkgs
     except subprocess.CalledProcessError:
-        return []
+        return pkgs
 
 
-def generate_tooltip(packages: list, max_lines: int, keywords: list) -> str:
+def get_tooltip(packages: list, max_lines: int) -> str:
     tooltip_lines = []
     for pkg in packages:
-        if any(kw in pkg for kw in keywords):
-            continue
         if len(tooltip_lines) < max_lines:
             tooltip_lines.append(f"•{pkg}")
     remaining = len(packages) - len(tooltip_lines)
@@ -38,33 +34,37 @@ def generate_tooltip(packages: list, max_lines: int, keywords: list) -> str:
     return "\n".join(tooltip_lines)
 
 
-def get_css_class(threshold_yellow: int, threshold_red: int, updates: int) -> str:
+def get_class(yellow: int, red: int, num_updates: int) -> str:
     css_class = ""
-    if updates > threshold_yellow:
+    if num_updates > yellow:
         css_class = "yellow"
-    elif updates > threshold_red:
+    elif num_updates > red:
         css_class = "red"
     return css_class
 
 
 def main(
-    min_threshold: int = THRESHOLD,
-    yellow_threshold: int = THRESHOLD_YELLOW,
-    red_threshold: int = THRESHOLD_RED,
-    max_tooltip_lines: int = MAX_TOOLTIP_LINES,
-    skip_keywords: list[str] = KEYWORDS,
+    min_notify: int = THRESHOLD,
+    yellow: int = YELLOW,
+    red: int = RED,
+    max_tooltip: int = MAX_TOOLTIP,
 ):
     packages = get_updates()
     num_updates = len(packages)
 
-    if num_updates < min_threshold:
+    if num_updates < min_notify:
         print(json.dumps({"text": ""}))
         return
 
-    css_class = get_css_class(yellow_threshold, red_threshold, num_updates)
-    tooltip = generate_tooltip(packages, max_tooltip_lines, skip_keywords)
-    waybar_dict = {"text": str(num_updates), "tooltip": tooltip, "class": css_class}
-    print(json.dumps(waybar_dict))
+    print(
+        json.dumps(
+            {
+                "text": num_updates,
+                "tooltip": get_tooltip(packages, max_tooltip),
+                "class": get_class(yellow, red, num_updates),
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

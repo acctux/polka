@@ -146,7 +146,6 @@
     "exec": "~/.local/bin/power/tuned_waybar.py",
     "return-type": "json",
     "signal": 10,
-    "interval": 3,
     "on-click": "~/.local/bin/power/tuned_waybar.py exec",
     "on-click-right": "~/.local/bin/power/tuned_waybar.py menu",
     "on-scroll-up": "~/.local/bin/power/tuned_waybar.py up",
@@ -241,7 +240,6 @@
     "hide-empty-text": false,
     "return-type": "json",
     "format": "<span size='9pt'> </span>{}",
-    "interval": 300,
     "signal": 8,
     "on-click": "kitty taskwarrior-tui && pkill -RTMIN+8 waybar",
     "on-click-right": "~/.local/bin/taskwarrior/tw_add.py & disown"
@@ -258,7 +256,6 @@
   "custom/deluge": {
     "exec": "~/.local/bin/deluged/deluge_way.py",
     "return-type": "json",
-    "hide-empty-text": true,
     "interval": 6,
     "on-click": "deluge-gtk & disown",
     "on-click-right": "systemctl --user stop deluged.service"
@@ -278,7 +275,6 @@
     "signal": 12,
     "exec": "~/.local/bin/android/kdewaybar.sh",
     "interval": 30,
-    "hide-empty-text": true,
     "on-click": "~/.local/bin/android/mountkde.py && pkill -RTMIN+12 waybar",
     "on-click-middle": "~/.local/bin/android/scrcpy.sh & disown",
     "on-click-right": "kdeconnect-sms"
@@ -288,7 +284,6 @@
     "return-type": "json",
     "exec": "~/.local/bin/waybar/steam.sh",
     "interval": 10,
-    "hide-empty-text": true,
     "on-click": "steam & disown",
     "on-click-right": "killall steam"
   },

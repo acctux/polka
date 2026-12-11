@@ -442,21 +442,16 @@ class WeatherProcessor:
     # PUBLIC PROCESSING METHODS
     # =========================================================
     def map_sunrise_sunset(
-        self, hourly_df: pd.DataFrame, daily_df: pd.DataFrame, tz: str
+        self, hourly_df: pd.DataFrame, daily_df: pd.DataFrame
     ) -> pd.DataFrame:
-        hourly_df = hourly_df.copy()
-        hourly_df["day_date"] = hourly_df["date"].dt.normalize()
-        daily = daily_df.copy()
-        daily["day_date"] = daily["date"].dt.normalize()
-        sun = daily[["day_date", "sunrise", "sunset"]].copy()
-        sun["sunrise_dt"] = pd.to_datetime(
-            sun["sunrise"], unit="s", utc=True
-        ).dt.tz_convert(tz)
-        sun["sunset_dt"] = pd.to_datetime(
-            sun["sunset"], unit="s", utc=True
-        ).dt.tz_convert(tz)
-        hourly = hourly_df.merge(sun, on="day_date", how="left")
-        return hourly
+        hourly = hourly_df.copy()
+        hourly["day_date"] = hourly["date"].dt.normalize()
+        sun = daily_df[["sunrise", "sunset"]].copy()
+        sun["day_date"] = daily_df["date"].dt.normalize()
+        sun = sun.rename(columns={"sunrise": "sunrise_dt", "sunset": "sunset_dt"})
+        return hourly.merge(
+            sun[["day_date", "sunrise_dt", "sunset_dt"]], on="day_date", how="left"
+        )
 
     def process_hourly(
         self,
@@ -507,39 +502,39 @@ class WeatherProcessor:
     def _find_shortfall_icon(
         self, precipitation: pd.Series, target_mm: float
     ) -> pd.Series:
-        rolling_total = precipitation.rolling(
+        rolling_average_per_day = precipitation.rolling(
             window=7, center=True, min_periods=1
-        ).sum()
-        window_counts = precipitation.rolling(
-            window=7, center=True, min_periods=1
-        ).count()
-        rolling_average_per_day = rolling_total / window_counts
+        ).mean()
         shortfall_mm = (target_mm - rolling_average_per_day).clip(lower=0)
         return shortfall_mm.apply(self._fmt_water_need)
 
     def process_daily(
-        self, daily_df: pd.DataFrame, recommended_rain_mm: float = 25.4
+        self,
+        daily_df: pd.DataFrame,
+        recommended_rain_mm: float = 25.4,
     ) -> pd.DataFrame:
-        daily_df["precipitation_sum"] = pd.to_numeric(
-            daily_df["precipitation_sum"], errors="coerce"
-        ).fillna(0)
         df = daily_df.copy()
+        precipitation = pd.to_numeric(df["precipitation_sum"], errors="coerce").fillna(
+            0
+        )
         daily_target_mm = recommended_rain_mm / 7.0
         df["additional_water_needed_icon"] = self._find_shortfall_icon(
-            df["precipitation_sum"], daily_target_mm
+            precipitation, daily_target_mm
         )
-        df["date"] = pd.to_datetime(df["date"])
-        today = pd.Timestamp.now().normalize().tz_localize(None)
-        df_naive_dates = df["date"].dt.tz_localize(None)
-        df = df[df_naive_dates >= today].copy()
-        df["temperature_2m"] = (
-            self._fmt_temp(df["temperature_2m_max"], show_unit=False)
-            + "/"
-            + self._fmt_temp(df["temperature_2m_min"])
-        )
-        df["temperature_2m_max"] = self._fmt_temp(df["temperature_2m_max"])
-        df["temperature_2m_min"] = self._fmt_temp(df["temperature_2m_min"])
-        df["precipitation_sum"] = self._fmt_size(df["precipitation_sum"])
+        dates = df["date"]
+        today = pd.Timestamp.now(tz=dates.dt.tz).normalize()
+        df = df.loc[dates.dt.normalize() >= today].copy()
+        max_temp = pd.to_numeric(df["temperature_2m_max"], errors="coerce")
+        if self.imperial:
+            max_temp = max_temp * 9 / 5 + 32
+
+        max_value = max_temp.map(lambda value: f"{value:.0f}")
+        max_with_unit = max_value.map(lambda value: f"{value}{self.temp_unit}")
+        min_with_unit = self._fmt_temp(df["temperature_2m_min"])
+        df["temperature_2m"] = max_value + "/" + min_with_unit
+        df["temperature_2m_max"] = max_with_unit
+        df["temperature_2m_min"] = min_with_unit
+        df["precipitation_sum"] = self._fmt_size(precipitation.loc[df.index])
         df["precipitation_probability"] = self._fmt_probability(
             df["precipitation_probability_max"]
         )
@@ -549,8 +544,8 @@ class WeatherProcessor:
         settings_file.parent.mkdir(parents=True, exist_ok=True)
         try:
             with open(settings_file, "r") as f:
-                imperial = bool(json.load(f).get("imperial", True))
-        except FileNotFoundError, json.JSONDecodeError, OSError:
+                imperial: bool = json.load(f).get("imperial", True)
+        except json.JSONDecodeError, OSError:
             imperial = True
         if "--metric" in sys.argv:
             imperial = not imperial
@@ -577,29 +572,29 @@ class WeatherApp:
     def run(self) -> None:
         tz = str(get_localzone())
         now = pd.Timestamp.now(tz)
-        hourly_df, daily_df = self._get_data(tz)
+        hourly_df, daily_df = self._get_data()
         daily_df = self.processor.process_daily(daily_df)
         hourly_df = self.processor.process_hourly(hourly_df, now)
         output = self.render(now, hourly_df, daily_df)
         print(json.dumps(output, ensure_ascii=False))
 
-    def _get_data(self, tz: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    def _get_data(self) -> tuple[pd.DataFrame, pd.DataFrame]:
         if self.pkl_cache.exists():
             is_fresh = (time.time() - self.pkl_cache.stat().st_mtime) < self.ttl
             if is_fresh:
                 with open(self.pkl_cache, "rb") as f:
                     return pickle.load(f)
         try:
-            return self._load_fresh(tz)
+            return self._load_fresh()
         except Exception:
             if self.pkl_cache.exists():
                 with open(self.pkl_cache, "rb") as f:
                     return pickle.load(f)
             raise
 
-    def _load_fresh(self, tz: str):
+    def _load_fresh(self):
         hourly_df, daily_df = load_weather_dataframes()
-        hourly_df = self.processor.map_sunrise_sunset(hourly_df, daily_df, tz)
+        hourly_df = self.processor.map_sunrise_sunset(hourly_df, daily_df)
         hourly_df = self.processor.enrich(hourly_df)
         daily_df = self.processor.enrich(daily_df)
         self.save_pkl(self.pkl_cache, hourly_df, daily_df)

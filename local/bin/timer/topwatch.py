@@ -123,6 +123,7 @@ class WaybarTimer:
             self.state.target = int(time.time()) + seconds
             self._save()
             self._notify(f"Started—{self._format_time_left(seconds)}")
+            self._update_waybar()
 
     def clear(self) -> None:
         self.state_file.unlink(missing_ok=True)
