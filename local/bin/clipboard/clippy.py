@@ -34,7 +34,6 @@ def run_fuzz(
     max_entries: int = MAX_ENTRIES,
     max_w: int = MAX_WIDTH,
     clear_option: str = "Clear History",
-    xmargin: int = 10,
 ) -> None:
     menu_width: int = min(max_w, max([len(txt) for txt in menu_map]))
     separator = "—" * (menu_width + 3)
@@ -47,7 +46,6 @@ def run_fuzz(
             f"--config={fuzz_conf}",
             f"--lines={max_entries}",
             f"--width={menu_width}",
-            f"--x-margin={xmargin}",
         ],
         check=False,
         input_text=input_data,

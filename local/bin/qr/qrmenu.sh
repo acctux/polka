@@ -26,7 +26,6 @@ MENU=$(printf "%s\n" "${MENU_ORDER[@]}")
 LINES=$(wc -l <<<"$MENU")
 WIDTH=$(wc -L <<<"$MENU")
 CHOICE=$(fuzzel --dmenu \
-  --hide-prompt \
   --lines="$LINES" \
   --width="$WIDTH" \
   --config="$CONFIG" <<<"$MENU")

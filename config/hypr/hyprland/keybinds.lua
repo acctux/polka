@@ -113,8 +113,8 @@ hl.bind("Scroll_Lock", hl.dsp.exec_cmd("swayosd-client --scroll-lock"))
 -- SCREENSHOTS
 --##################################################
 hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output -m active"))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprshot -m window -m active"))
-hl.bind(shiftMod .. " + Print", hl.dsp.exec_cmd("hyprshot -zm region"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprshot -zm region"))
+hl.bind(shiftMod .. " + Print", hl.dsp.exec_cmd("hyprshot -m window -m active"))
 hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("~/.local/bin/screenshots/screenshot_menu.py region"))
 hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("~/.local/bin/screenshots/screenshot_menu.py capture"))
 

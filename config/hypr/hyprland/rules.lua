@@ -23,11 +23,15 @@ hl.window_rule({ match = { title = "^(File Upload)(.*)$" }, center = true, float
 hl.window_rule({ match = { title = "^(.*)(wants to save)$" }, center = true, float = true })
 hl.window_rule({ match = { title = "^(.*)(wants to open)$" }, center = true, float = true })
 hl.window_rule({ match = { title = "^Opening.*" }, float = true, center = true })
-
+hl.window_rule({
+	match = { title = "^(Authentication Required|Unlock Keyring|Login|qt-sudo)$" },
+	float = true,
+	center = true,
+})
 hl.window_rule({ match = { class = "^(zenity)$" }, float = true, center = true })
 hl.window_rule({ match = { class = "^(xdg-desktop-portal-gtk)$" }, float = true, center = true })
 hl.window_rule({
-	match = { class = "^(satty)$" },
+	match = { class = "^(com.gabm.satty)$" },
 	float = true,
 	size = { 700, 600 },
 })
@@ -35,11 +39,6 @@ hl.window_rule({
 	match = { class = "^(imv)$" },
 	float = true,
 	size = { 1000, 800 },
-})
-hl.window_rule({
-	match = { title = "^(Authentication Required|Unlock Keyring|Login|qt-sudo)$" },
-	float = true,
-	center = true,
 })
 
 -- Picture-in-Picture
@@ -75,23 +74,11 @@ hl.window_rule({ match = { float = 0 }, no_shadow = true })
 
 -- Opacity overrides
 hl.window_rule({
-	match = { class = "^(steam_app_default)$" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { class = "^(eden)$" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { class = "^(Ryujinx)$" },
+	match = { class = "^(steam_app_default|eden|Ryujinx|rpcs3)$" },
 	opacity = "1.0 override",
 })
 hl.window_rule({
 	match = { class = "^(mpv)$" },
-	opacity = "1.0 override",
-})
-hl.window_rule({
-	match = { class = "^(rpcs3)$" },
 	opacity = "1.0 override",
 })
 hl.window_rule({
@@ -110,28 +97,10 @@ hl.window_rule({
 -- ######## Layer rules ########
 -- No animations
 hl.layer_rule({ match = { namespace = "gtk4-layer-shell" }, no_anim = true })
-hl.layer_rule({ match = { namespace = "^(selection)$" }, no_anim = true, blur = false })
+hl.layer_rule({ match = { namespace = "^(selection)$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^(slurp)$" }, no_anim = true, blur = false, ignore_alpha = 0.7 })
 
 -- Blur
-hl.layer_rule({
-	match = { namespace = "^(swaync-control-center|swaync-notification-window|swaync-client)$" },
-	-- no_anim = true,
-	blur = true,
-	blur_popups = true,
-	ignore_alpha = 0.1,
-})
-hl.layer_rule({
-	match = { namespace = "^(waybar)$" },
-	blur = true,
-	blur_popups = true,
-	ignore_alpha = 0.1,
-})
-hl.layer_rule({
-	match = { namespace = "^(wvkbd-mobintl)$" },
-	blur = true,
-	blur_popups = true,
-	ignore_alpha = 0.1,
-})
 hl.layer_rule({
 	match = { class = "^(fuzzel)$" },
 	blur = true,

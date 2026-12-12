@@ -32,7 +32,6 @@ hl.config({
 		},
 	},
 	decoration = {
-		rounding_power = 2,
 		rounding = 10,
 		active_opacity = 0.95,
 		inactive_opacity = 0.7,
@@ -40,19 +39,17 @@ hl.config({
 		blur = {
 			enabled = true,
 			xray = true,
-			special = false,
-			new_optimizations = true,
 			size = 4,
 			passes = 2,
-			-- brightness = 1,
+			brightness = 1,
 			-- noise = 0.02,
 			-- contrast = 0.89,
 			vibrancy = 0.5,
 			vibrancy_darkness = 0.5,
-			popups = false,
-			popups_ignorealpha = 0.6,
+			popups = true,
+			popups_ignorealpha = 0.1,
 			input_methods = true,
-			input_methods_ignorealpha = 0.8,
+			input_methods_ignorealpha = 0.1,
 		},
 		shadow = {
 			enabled = true,
@@ -64,7 +61,6 @@ hl.config({
 		-- Dim
 		dim_inactive = true,
 		dim_strength = 0.05,
-		dim_special = 0.2,
 	},
 	animations = {
 		enabled = true,
@@ -127,11 +123,11 @@ hl.config({
 --##################################################
 -- CURVES
 --##################################################
--- hl.curve("expressiveFastSpatial", { type = "bezier", points = { { 0.42, 1.67 }, { 0.21, 0.90 } } })
--- hl.curve("expressiveSlowSpatial", { type = "bezier", points = { { 0.39, 1.29 }, { 0.35, 0.98 } } })
--- hl.curve("expressiveDefaultSpatial", { type = "bezier", points = { { 0.38, 1.21 }, { 0.22, 1.00 } } })
+hl.curve("expressiveFastSpatial", { type = "bezier", points = { { 0.42, 1.67 }, { 0.21, 0.90 } } })
+hl.curve("expressiveSlowSpatial", { type = "bezier", points = { { 0.39, 1.29 }, { 0.35, 0.98 } } })
+hl.curve("expressiveDefaultSpatial", { type = "bezier", points = { { 0.38, 1.21 }, { 0.22, 1.00 } } })
 hl.curve("emphasizedDecel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
--- hl.curve("emphasizedAccel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
+hl.curve("emphasizedAccel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
 hl.curve("standardDecel", { type = "bezier", points = { { 0, 0 }, { 0, 1 } } })
 hl.curve("menu_decel", { type = "bezier", points = { { 0.1, 1 }, { 0, 1 } } })
 hl.curve("menu_accel", { type = "bezier", points = { { 0.52, 0.03 }, { 0.72, 0.08 } } })
