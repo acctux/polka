@@ -635,9 +635,9 @@ class WeatherApp:
         return (
             f"{row['date']:%a}"
             f"<span size='{size}pt'>{icon:^3}</span>"
-            f"{row.get('temperature_2m'):^11}"
-            f"{row.get('precipitation_probability'):^4}"
-            f"{row.get('precipitation_sum'):^11}"
+            f"{row.get('temperature_2m'):^10}"
+            f"{row.get('precipitation_probability'):^6}"
+            f"{row.get('precipitation_sum'):^10}"
             f"{row.get('additional_water_needed_icon')}"
         )
 

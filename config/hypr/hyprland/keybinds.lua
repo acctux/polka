@@ -43,7 +43,9 @@ hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
 --##################################################
 hl.bind(
 	"Alt + Space",
-	hl.dsp.exec_cmd("hyprctl switchxkblayout at-raw-set-2-keyboard next && pkill -RTMIN+3 waybar"),
+	hl.dsp.exec_cmd(
+		"hyprctl switchxkblayout at-raw-set-2-keyboard next && pkill -RTMIN+3 waybar && ~/.local/bin/keyboard/kb-notify.sh"
+	),
 	{ description = "Language switch" }
 )
 

@@ -14,17 +14,17 @@ CHOICE=$(printf "%s\n" "$MENU" | fuzzel --dmenu --hide-prompt --lines "$LINES" -
 
 case "$CHOICE" in
 "$CHOICE_1")
-  kitty ikhal &
+  exec kitty ikhal
   ;;
 "$CHOICE_2")
   "$HOME/.local/bin/timer/topwatch.py" --start
   ;;
 "$CHOICE_3")
-  CURRENT_TZ=$(timedatectl show --property=Timezone --value)
+  current_tz=$(timedatectl show --property=Timezone --value)
   TZONE=$(timedatectl list-timezones | sort -u |
-    fuzzel --dmenu --prompt="Timezone ($CURRENT_TZ): ")
+    fuzzel --dmenu --prompt="Timezone ($current_tz): ")
   if [ -n "$TZONE" ]; then
-    sudo -A timedatectl set-timezone "$TZONE"
+    timedatectl set-timezone "$TZONE"
     pkill -RTMIN+4 waybar
   fi
   ;;

@@ -21,8 +21,8 @@ class PowerState:
 POWER_STATES = [
     PowerState("laptop-battery-powersave", 60, "󱙷"),
     PowerState("laptop-ac-powersave", 165, "󰌪"),
-    PowerState("balanced", 165, "󰗑"),
-    PowerState("desktop", 165, ""),
+    PowerState("balanced-battery", 165, "󰗑"),
+    PowerState("balanced", 165, ""),
 ]
 
 

@@ -58,10 +58,10 @@ hl.window_rule({
 })
 
 -- Screen sharing
-hl.window_rule({ match = { title = ".*is sharing (a window|your screen).*" }, float = true })
-hl.window_rule({ match = { title = ".*is sharing (a window|your screen).*" }, pin = true })
 hl.window_rule({
 	match = { title = ".*is sharing (a window|your screen).*" },
+	float = true,
+	pin = true,
 	move = { "(monitor_w*.5-window_w*.5)", "(monitor_h-window_h-12)" },
 })
 
@@ -97,8 +97,7 @@ hl.window_rule({
 -- ######## Layer rules ########
 -- No animations
 hl.layer_rule({ match = { namespace = "gtk4-layer-shell" }, no_anim = true })
-hl.layer_rule({ match = { namespace = "^(selection)$" }, no_anim = true })
-hl.layer_rule({ match = { namespace = "^(slurp)$" }, no_anim = true, blur = false, ignore_alpha = 0.7 })
+hl.layer_rule({ match = { namespace = "^selection$" }, no_anim = true, blur = false })
 
 -- Blur
 hl.layer_rule({
