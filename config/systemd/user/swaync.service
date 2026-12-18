@@ -1,5 +1,5 @@
 [Unit]
-Description=Sway OSD Server
+Description=Swaync Notification Center
 # Fire during the pre-session phase before mainstream apps load
 After=graphical-session-pre.target
 PartOf=graphical-session.target

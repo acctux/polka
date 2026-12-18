@@ -31,7 +31,6 @@
   --group-collapse-transition: var(--group-collapse-tranistion);
 }
 
-
 * {
   font-family: "FiraMono Nerd Font", "SF Pro Text", sans-serif;
 }
@@ -77,25 +76,10 @@ blankwindow {
 }
 
 .notification-row .notification-background .notification {
-  /* The actual notification */
-  /* border-radius: var(--border-radius);
-  border: var(--border); */
   padding: 0;
   transition: var(--hover-tranistion);
   background: rgba(var(--noti-bg), var(--noti-bg-alpha));
 }
-
-/* .notification-row .notification-background .notification.low { */
-/*   /* Low Priority Notification */ */
-/* } */
-/**/
-/* .notification-row .notification-background .notification.normal { */
-/*   /* Normal Priority Notification */ */
-/* } */
-/**/
-/* .notification-row .notification-background .notification.critical { */
-/*   /* Critical Priority Notification */ */
-/* } */
 
 .notification-row
   .notification-background
@@ -344,18 +328,6 @@ blankwindow {
   background: var(--noti-bg-focus);
 }
 
-/* .notification-group.low { */
-/*   /* Low Priority Group */ */
-/* } */
-/**/
-/* .notification-group.normal { */
-/*   /* Low Priority Group */ */
-/* } */
-/**/
-/* .notification-group.critical { */
-/*   /* Low Priority Group */ */
-/* } */
-
 .notification-group .notification-group-close-button .close-button {
   margin: 6px 6px;
 }
@@ -366,10 +338,6 @@ blankwindow {
   color: var(--text-color);
 }
 
-/* .notification-group .notification-group-headers { */
-/*   /* Notification Group Headers */ */
-/* } */
-
 .notification-group .notification-group-headers .notification-group-icon {
   color: var(--text-color);
   -gtk-icon-size: var(--notification-group-icon-size);
@@ -379,14 +347,6 @@ blankwindow {
   color: var(--text-color);
 }
 
-/* .notification-group .notification-group-buttons { */
-/*   /* Notification Group Buttons */ */
-/* } */
-/**/
-/* .notification-group.collapsed { */
-/*   /* When another group is expanded, lower the opacity of the collapsed ones */ */
-/* } */
-
 .notification-group.collapsed.not-expanded {
   opacity: 0.4;
 }
@@ -394,11 +354,6 @@ blankwindow {
 .notification-group.collapsed .notification-row .notification {
   background-color: rgba(var(--noti-bg), var(--noti-bg-alpha));
 }
-
-/* .notification-group.collapsed .notification-row:not(:last-child) { */
-/*   /* Top notification in stack */ */
-/*   /* Set lower stacked notifications opacity to 0 */ */
-/* } */
 
 .notification-group.collapsed
   .notification-row:not(:last-child)
@@ -551,10 +506,6 @@ blankwindow {
   font-size: 0.9rem;
 }
 
-/* .widget-mpris .widget-mpris-player .mpris-overlay > box > button { */
-/*   /* Change player control buttons */ */
-/* } */
-
 .widget-mpris .widget-mpris-player .mpris-overlay > box > button:hover {
   background-color: var(--mpris-button-hover);
 }
@@ -565,24 +516,10 @@ blankwindow {
   /* Change player side buttons */
 }
 
-/* .widget-mpris > box > button:disabled { */
-/*   /* Change player side buttons insensitive */ */
-/* } */
-
 /* Buttons widget */
 .widget-buttons-grid flowboxchild > button {
   border-radius: var(--border-radius);
 }
-
-/* .widget-buttons-grid flowboxchild > button.toggle:checked { */
-/* } */
-
-/* Menubar widget */
-/* .widget-menubar { */
-/* } */
-
-/* .widget-menubar > .menu-button-bar { */
-/* } */
 
 .widget-menubar > .menu-button-bar > .start {
   margin-left: 2px;
@@ -748,14 +685,13 @@ trough highlight {
 
 /* Wi-Fi + Hyprsunset */
 /* Only button 3 */
-.widget-buttons-grid flowboxchild:nth-child(3) > button:hover, .widget-buttons-grid flowboxchild:nth-child(4) > button:hover {
+.widget-buttons-grid flowboxchild:nth-child(3) > button:hover,
+.widget-buttons-grid flowboxchild:nth-child(4) > button:hover {
   color: rgba(255, 238, 51, 0.9);
 }
 /* Buttons 4–8 */
-.widget-buttons-grid flowboxchild:nth-child(n+5):nth-child(-n+8) > button:hover {
+.widget-buttons-grid
+  flowboxchild:nth-child(n + 5):nth-child(-n + 8)
+  > button:hover {
   color: var(--noti-border-color);
 }
-/* .widget-buttons-grid flowboxchild:nth-child(8) > button label { */
-/*   padding-right: 3px; */
-/* } */
-/* ── System Action Buttons ─────────────────────────── */

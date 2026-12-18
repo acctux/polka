@@ -2,9 +2,8 @@
 Description=Run Wall Script every 20 minutes
 
 [Timer]
-OnBootSec=20sec
+OnBootSec=1min
 OnUnitActiveSec=20min
-Persistent=false
 
 [Install]
 WantedBy=timers.target

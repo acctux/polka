@@ -6,28 +6,31 @@ from pathlib import Path
 
 
 @dataclass(frozen=True)
-class SunProfile:
+class SunProf:
     temperature: int
     gamma: float
 
 
 SUNPROFILES = [
-    SunProfile(
-        temperature=1000,
-        gamma=0.8,
-    ),
-    SunProfile(
+    SunProf(
         temperature=2000,
         gamma=0.85,
     ),
-    SunProfile(
+    SunProf(
+        temperature=4000,
+        gamma=1.0,
+    ),
+    SunProf(
         temperature=8000,
         gamma=1.0,
     ),
 ]
 
 
-def toggle_profile(lines: list[str], sun_profs: list[SunProfile]) -> SunProfile:
+def toggle_profile(
+    lines: list[str],
+    sun_profs: list[SunProf],
+) -> SunProf:
     in_profile = False
     current: dict[str, int | float] = {}
     value_lines: dict[str, int] = {}
@@ -48,7 +51,7 @@ def toggle_profile(lines: list[str], sun_profs: list[SunProfile]) -> SunProfile:
                     current[key] = float(value)
                 value_lines[key] = index
 
-    existing = SunProfile(int(current["temperature"]), float(current["gamma"]))
+    existing = SunProf(int(current["temperature"]), float(current["gamma"]))
     if existing in sun_profs:
         next_index = (sun_profs.index(existing) + 1) % len(sun_profs)
     else:
@@ -66,21 +69,13 @@ def toggle_profile(lines: list[str], sun_profs: list[SunProfile]) -> SunProfile:
 
 
 def restart_service() -> None:
+    sysctl = ["systemctl", "--user"]
     try:
-        subprocess.run(
-            ["systemctl", "--user", "restart", "hyprsunset.service"],
-            check=True,
-        )
+        subprocess.run(sysctl + ["restart", "hyprsunset.service"], check=True)
     except subprocess.CalledProcessError:
         subprocess.run(["pkill", "-f", "hyprsunset"], check=False)
-        subprocess.run(
-            ["systemctl", "--user", "stop", "hyprsunset.service"],
-            check=False,
-        )
-        subprocess.run(
-            ["systemctl", "--user", "start", "hyprsunset.service"],
-            check=True,
-        )
+        subprocess.run(sysctl + ["stop", "hyprsunset.service"], check=False)
+        subprocess.run(sysctl + ["start", "hyprsunset.service"], check=True)
 
 
 def main() -> None:

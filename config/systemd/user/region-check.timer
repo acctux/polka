@@ -2,7 +2,7 @@
 Description=Run region check shortly after graphical session starts
 
 [Timer]
-OnActiveSec=4s
+OnActiveSec=3s
 Unit=region-check.service
 
 [Install]

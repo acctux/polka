@@ -102,20 +102,25 @@ def random_quote(quotes: list[Quote], cache: dict[str, str]) -> Quote | None:
     return selected_quote
 
 
-def resize_to_screen(input_path: Path, output_path: Path) -> int:
-    cmd = ["hyprctl", "monitors", "-j"]
-    data = json.loads(subprocess.check_output(cmd, text=True))
-    screen_h: int = data[0]["height"]
-    screen_w: int = data[0]["width"]
-    hz: float = data[0]["refreshRate"]
+def resize_to_screen(input_path: Path, output_path: Path, name: str = "eDP-1") -> int:
+    result = subprocess.run(
+        ["hyprctl", "monitors", "-j"], check=True, capture_output=True, text=True
+    ).stdout
+    monitors = json.loads(result)
+    monitor = next((m for m in monitors if m["name"] == name), None)
+    if monitor is None:
+        raise RuntimeError(f"Monitor {name!r} not found")
+
+    screen_h: int = monitor["height"]
+    screen_w: int = monitor["width"]
     with WandImage(filename=str(input_path)) as img:
-        img.transform(resize=f"{data[0]['width']}x{data[0]['height']}^")
-        left_crop = max((img.width - data[0]["width"]) // 2, 0)
+        img.transform(resize=f"{screen_w}x{screen_h}^")
+        left_crop = max((img.width - screen_w) // 2, 0)
         top_crop = max((img.height - screen_h) // 2, 0)
         img.crop(left=left_crop, top=top_crop, width=screen_w, height=screen_h)
         output_path.parent.mkdir(parents=True, exist_ok=True)
         img.save(filename=str(output_path))
-    return int(hz)
+    return round(monitor["refreshRate"])
 
 
 def add_quote_with_wand(

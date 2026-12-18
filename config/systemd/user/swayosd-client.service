@@ -7,7 +7,8 @@ PartOf=graphical-session.target
 Type=oneshot
 ExecStart=/usr/sbin/swayosd-client --brightness 70
 Restart=on-failure
-RestartSec=3
+RestartSec=1
+RemainAfterExit=yes
 
 [Install]
 WantedBy=graphical-session.target

@@ -1,7 +1,4 @@
--- This file sources other files in `hyprland` and `custom` folders
--- You wanna add your stuff in files in `custom`
-
--- Defaults --
+-- This file sources other files in `hyprland` folders
 require("hyprland/general")
 require("hyprland/rules")
 require("hyprland/keybinds")

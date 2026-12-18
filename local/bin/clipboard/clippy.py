@@ -3,9 +3,9 @@
 import subprocess
 from pathlib import Path
 
-CONF_PATH = Path.home() / ".config" / "fuzzel" / "clipboard.ini"
-MAX_WIDTH = 48
-MAX_ENTRIES = 32
+CONF_PATH = Path.home() / ".config" / "fuzzel" / "waybar.ini"
+MAX_WIDTH = 36
+MAX_ENTRIES = 27
 
 
 def run_cmd(
@@ -14,14 +14,13 @@ def run_cmd(
     input_text: str | None = None,
 ) -> str:
     try:
-        out = subprocess.run(
+        return subprocess.run(
             cmd,
             input=input_text,
             text=True,
             capture_output=True,
             check=check,
-        )
-        return out.stdout.strip()
+        ).stdout.strip()
     except subprocess.CalledProcessError as e:
         if check:
             print(f"Error running {' '.join(cmd)}: {e.stderr}")

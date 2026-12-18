@@ -9,7 +9,7 @@ from pathlib import Path
 
 CONFIG_DIR = Path("/etc/wireguard")
 
-MTU_LINE = "MTU = 1360"
+MTU_LINE = "MTU = 1350"
 FIREWALL_RULES = (
     "PostUp = iptables -I OUTPUT ! -o %i -m mark ! --mark $(wg show %i fwmark) -m addrtype ! --dst-type LOCAL -j REJECT",
     "PreDown = iptables -D OUTPUT ! -o %i -m mark ! --mark $(wg show %i fwmark) -m addrtype ! --dst-type LOCAL -j REJECT",
@@ -76,7 +76,7 @@ def update_config(path: Path, remove: bool = False) -> None:
     print(f"Updated: {path}")
 
 
-def main() -> int:
+def main(config_dir: Path = CONFIG_DIR) -> int:
     parser = argparse.ArgumentParser(
         description="Add or remove configured lines in WireGuard configs."
     )
@@ -91,7 +91,7 @@ def main() -> int:
         print(f"Run with sudo: sudo python3 {sys.argv[0]}", file=sys.stderr)
         return 1
 
-    for path in sorted(CONFIG_DIR.glob("*.conf")):
+    for path in sorted(config_dir.glob("*.conf")):
         update_config(path, remove=args.remove)
 
     return 0

@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-BASE_DIR = Path.home() / "Desktop" / "Games"
+BASE_DIR = Path.home() / "Desktop" / "Games" / "PC"
 
 
 def get_game_prefix_path(base_dir: Path) -> Path:
@@ -34,8 +34,10 @@ def get_game_prefix_path(base_dir: Path) -> Path:
 
 def select_game() -> str:
     try:
-        cmd = ["zenity", "--file-selection", "--title", "Select Game Executable"]
-        return subprocess.check_output(cmd, universal_newlines=True).strip()
+        return subprocess.check_output(
+            ["zenity", "--file-selection", "--title", "Select Game Executable"],
+            universal_newlines=True,
+        ).strip()
     except subprocess.CalledProcessError:
         print("No file selected or an error occurred.")
         sys.exit(1)
@@ -45,8 +47,7 @@ def run_with_wine(file_path: str, prefix_path: Path) -> None:
     env = os.environ.copy()
     env["WINEPREFIX"] = str(prefix_path)
     try:
-        cmd = ["wine", file_path]
-        subprocess.run(cmd, env=env, check=True)
+        subprocess.run(["wine", file_path], env=env, check=True)
         print(f"Running: {file_path} in prefix {prefix_path}")
     except subprocess.CalledProcessError as e:
         print(f"Error running {file_path}: {e}")

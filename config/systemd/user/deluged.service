@@ -1,10 +1,12 @@
 [Unit]
-Description=Deluge Daemon
+Description=Deluge Bittorrent Client Daemon
 After=network.target
 
 [Service]
-ExecStart=/usr/bin/deluged -d -P %h/.config/deluge/deluge.pid
+Type=simple
+ExecStart=/usr/bin/deluged -d
+Restart=on-failure
+TimeoutStopSec=300
 
 [Install]
-WantedBy=default.target
-
+WantedBy=graphical-session.target

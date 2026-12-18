@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-BASE_DIR = Path.home() / "Desktop" / "Games"
+BASE_DIR = Path.home() / "Desktop" / "Games" / "PC"
 
 
 def initialize_wine(prefix_path: Path) -> None:
@@ -12,8 +12,7 @@ def initialize_wine(prefix_path: Path) -> None:
     env = os.environ.copy()
     env["WINEPREFIX"] = str(prefix_path)
     try:
-        cmd = ["wineboot", "--init"]
-        subprocess.run(cmd, env=env, check=True)
+        subprocess.run(["wineboot", "--init"], env=env, check=True)
         print(f"Created Wine prefix at {prefix_path}")
     except subprocess.CalledProcessError as e:
         print(f"Error initializing Wine prefix: {e}")
@@ -22,32 +21,27 @@ def initialize_wine(prefix_path: Path) -> None:
 
 def get_game_name() -> str:
     try:
-        cmd = [
-            "zenity",
-            "--entry",
-            "--title",
-            "Game Name",
-            "--text",
-            "Enter directory name:",
-        ]
         return subprocess.run(
-            cmd,
+            [
+                "zenity",
+                "--entry",
+                "--title",
+                "Game Name",
+                "--text",
+                "Enter directory name:",
+            ],
             check=True,
             capture_output=True,
             text=True,
         ).stdout.strip()
     except subprocess.CalledProcessError as e:
-        print(f"Error getting game name from zenity: {e}")
+        print(e)
         sys.exit(1)
 
 
-def main():
-    game_name = get_game_name()
-    if not game_name:
-        print("No game name provided.")
-        sys.exit(1)
-    prefix_path = BASE_DIR / game_name
-    initialize_wine(prefix_path)
+def main(base_d: Path = BASE_DIR):
+    if game_name := get_game_name():
+        initialize_wine(base_d / game_name)
 
 
 if __name__ == "__main__":
